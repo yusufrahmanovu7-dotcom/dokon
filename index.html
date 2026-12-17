@@ -267,6 +267,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .note{background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.25);border-radius:16px;padding:12px;font-size:14px;margin-bottom:10px;color:#fde68a;line-height:1.45}
 .demo-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:14px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.25);font-size:13px;font-weight:650;color:#fde68a;margin-bottom:14px}
 .demo-bar button{font-weight:800;color:#fff;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:10px;flex:none}
+.pin{-webkit-text-security:disc;letter-spacing:.35em;font-size:22px;font-weight:800}
+.pin::placeholder{letter-spacing:normal;font-size:16px;font-weight:500}
 .code{font:700 16px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.03em;background:rgba(255,255,255,.06);border:1px dashed var(--line2);border-radius:14px;padding:12px;text-align:center;word-break:break-all;-webkit-user-select:all;user-select:all;margin-bottom:10px}
 .hello{font-size:17px;color:#d8dcea;margin:0 4px 14px}
 .tiles{display:grid;gap:12px;margin-bottom:14px}
@@ -870,7 +872,8 @@ function vWelcome() {
   <p class="lead ap" style="--i:2">Накладной, савдо ва таҳлил — ҳаммаси бир жойда, исталган пайт кўриб турасиз.</p>
   <div class="feat ap" style="--i:3"><div>🧾<span>Накладной</span></div><div>💰<span>Кунлик савдо</span></div><div>📊<span>Таҳлил</span></div></div>
   <div class="ap" style="--i:4">${FIREBASE_CONFIG ? `<button class="btn primary block" data-a="wCreate">🏪 Янги дўкон очиш</button><button class="btn ghost block" data-a="wJoin">👷 Менда код бор</button>` : `<div class="note">База ҳали уланмаган. Ҳозирча намунани кўриб туринг.</div>`}
-  <button class="btn ghost block" data-a="demo">👀 Намунани кўриш</button></div></div>`;
+  <button class="btn ghost block" data-a="demo">👀 Намунани кўриш</button>
+  ${FIREBASE_CONFIG ? '<p class="hint" style="text-align:center;line-height:1.6">🏪 Дўкон эгаси — <b>«Янги дўкон очиш»</b><br>👷 Ишчилар — эгасидан олган код билан <b>«Менда код бор»</b></p>' : ''}</div></div>`;
 }
 const vLoading = () => `<div class="welcome"><div class="spin"></div><p class="lead">Юкланмоқда…</p></div>`;
 function vHome() {
@@ -1332,10 +1335,10 @@ const ACT = {
   wCreate: () => openSheet(`<div class="sh-h"><h2>🏪 Янги дўкон</h2><button class="icon-btn" data-a="close" aria-label="Ёпиш">${I.x}</button></div>
     <div class="field"><label>Дўкон номи</label><input class="inp" id="c-name" placeholder="Масалан: Барака маркет"></div>
     <div class="field"><label>Сизнинг исмингиз</label><input class="inp" id="c-me" placeholder="Масалан: Юсуф"></div>
-    <div class="field"><label>PIN код (4 та рақам) — ҳисоботни ёпиш учун</label><input class="inp num" id="c-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off"></div>
+    <div class="field"><label>PIN код (4 та рақам) — ҳисоботни ёпиш учун</label><input class="inp num pin" id="c-pin" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="4 та рақам" autocomplete="off" autocorrect="off" spellcheck="false"></div>
     <button class="btn primary block" data-a="cGo">Дўконни очиш</button><p class="hint">PIN кодни эсда сақланг: ишчи телефонида ҳисоботни очиш учун керак бўлади.</p>`),
   cGo: async t => {
-    const name = $('#c-name').value.trim(), me = $('#c-me').value.trim(), pin = $('#c-pin').value.trim();
+    const name = $('#c-name').value.trim(), me = $('#c-me').value.trim(), pin = $('#c-pin').value.replace(/\D/g, '');
     if (!name) return toast('Дўкон номини ёзинг'); if (!me) return toast('Исмингизни ёзинг'); if (!/^\d{4}$/.test(pin)) return toast('PIN — 4 та рақам бўлсин');
     if (!navigator.onLine) return toast('📡 Дўкон очиш учун интернет керак');
     t.disabled = true; t.textContent = 'Очилмоқда…';
