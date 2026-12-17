@@ -1,6 +1,6 @@
 // Дўкон ҳисоби — офлайн кеш
-const CACHE = 'dokon-v2';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png?v=2', './icon-192.png?v=2', './icon-512.png?v=2'];
+const CACHE = 'dokon-v3';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png?v=3', './icon-192.png?v=3', './icon-512.png?v=3'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
