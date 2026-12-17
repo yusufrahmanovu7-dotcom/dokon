@@ -1428,7 +1428,19 @@ async function boot(anim = true) {
   if (!S.key && hk && FIREBASE_CONFIG && S.mode !== 'demo') ACT.wJoin(null, null, hk);
 }
 boot();
-try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
+// Янги версия чиқса — ўзи янгиланади (очиқ ойна бўлмаса)
+try {
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    const sw = navigator.serviceWorker, hadCtl = !!sw.controller; let fresh = false;
+    const reloadIfIdle = () => { if (fresh && !sheets.length) location.reload(); };
+    sw.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      const check = () => reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { check(); reloadIfIdle(); } });
+      setInterval(check, 30 * 60 * 1000);
+    }).catch(() => {});
+    sw.addEventListener('controllerchange', () => { if (!hadCtl || fresh) return; fresh = true; reloadIfIdle(); });
+  }
+} catch {}
 (function keyboardSafe() {
   const vv = window.visualViewport, r = document.documentElement.style;
   if (vv) { const f = () => { r.setProperty('--vvt', vv.offsetTop + 'px'); r.setProperty('--vvh', vv.height + 'px'); }; vv.addEventListener('resize', f); vv.addEventListener('scroll', f); f(); }
