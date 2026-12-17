@@ -241,6 +241,38 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .item .sum{margin-top:8px;display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--muted);padding:0 2px}
 .item .sum b{color:var(--text);font-size:15px;font-weight:800}
 .again{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:16px;background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.25);margin-bottom:12px;font-weight:700;font-size:14px;text-align:left;animation:ap .4s var(--ease) both}
+.ph{margin-bottom:12px}
+.ph-btn{position:relative;display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:linear-gradient(135deg,rgba(45,212,191,.16),rgba(99,102,241,.12));border:1px dashed rgba(94,234,212,.5);overflow:hidden;cursor:pointer}
+.ph-btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2}
+.ph-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.09) 50%,transparent 70%);transform:translateX(-100%);animation:phShine 3.4s 1s ease-in-out infinite;pointer-events:none}
+@keyframes phShine{55%,100%{transform:translateX(100%)}}
+.ph-btn:active{transform:scale(.98)}
+.ph-ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--g-hero);color:#fff;flex:none;box-shadow:0 8px 18px -8px rgba(45,212,191,.75)}
+.ph-ic svg{width:24px;height:24px}
+.ph-tx{display:flex;flex-direction:column;gap:3px;min-width:0}.ph-tx b{font-size:15px}.ph-tx small{font-size:12.5px;color:var(--muted);line-height:1.35}
+.ph-list{display:flex;gap:10px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none}.ph-list:empty{display:none}
+.ph-it{position:relative;flex:none;width:92px;height:120px;border-radius:14px;overflow:hidden;border:1px solid var(--line2);background:#0f171b;animation:ap .45s var(--ease) both;animation-delay:calc(var(--i,0) * 60ms)}
+.ph-it img{width:100%;height:100%;object-fit:cover;display:block}
+.ph-it .x{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;display:grid;place-items:center;z-index:3}.ph-it .x svg{width:14px;height:14px}
+.ph-it.scan::before{content:'';position:absolute;left:0;right:0;height:40%;background:linear-gradient(180deg,transparent,rgba(45,212,191,.4) 82%,rgba(204,251,241,.95));animation:phScan 1.3s ease-in-out infinite alternate;z-index:2;pointer-events:none}
+.ph-it.scan::after{content:'';position:absolute;inset:0;background:rgba(11,17,20,.28);pointer-events:none}
+@keyframes phScan{from{top:-40%}to{top:100%}}
+.ph-it.ok::after{content:'✓';position:absolute;bottom:6px;left:6px;width:22px;height:22px;border-radius:50%;background:var(--green);color:#042f2b;font-weight:900;font-size:13px;display:grid;place-items:center;animation:pop .4s var(--spring) both}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.ph-it.ld{background:linear-gradient(100deg,#0f171b 30%,#1a262b 50%,#0f171b 70%);background-size:300% 100%;animation:shim 1.2s linear infinite}
+@keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
+.ph-no{display:grid;place-items:center;height:100%;text-align:center;font-size:11.5px;color:var(--muted)}
+.ph-view{padding:0 0 12px}
+.ph-st{display:flex;align-items:center;gap:10px;margin:10px 0 2px;padding:11px 13px;border-radius:14px;background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.22);font-size:13.5px;font-weight:650}
+.dots{display:inline-flex;gap:4px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--violet);animation:dt 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dt{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+#f-phs .pnote{margin:10px 0 2px}
+.pnote.ok{background:rgba(52,211,153,.09);border-color:rgba(52,211,153,.25);color:#a7f3d0}
+.iv{position:fixed;inset:0;z-index:400;background:rgba(5,8,10,.96);opacity:0;transition:opacity .25s}.iv.on{opacity:1}
+.iv-sc{position:absolute;inset:0;overflow:auto;display:flex;align-items:center;justify-content:center;-webkit-overflow-scrolling:touch}
+.iv img{max-width:100%;max-height:100%;object-fit:contain}.iv.z .iv-sc{display:block}.iv.z img{max-width:none;max-height:none;width:250%}
+.iv-x{position:absolute;top:calc(var(--sat) + 12px);right:14px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;z-index:2}.iv-x svg{width:20px;height:20px}
+.iv-h{position:absolute;bottom:calc(var(--sab) + 14px);left:0;right:0;text-align:center;color:rgba(255,255,255,.6);font-size:12.5px;pointer-events:none}
 .pnote{font-size:13px;padding:10px 12px;border-radius:12px;background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.22);color:#fde68a;margin-bottom:12px}
 .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
 .cat{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 2px;border-radius:15px;background:var(--card2);border:1px solid var(--line);font-size:12px;font-weight:700;transition:all .2s var(--ease)}
@@ -348,7 +380,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 <script type="module">
 // ================= Дўкон ҳисоби =================
 const FIREBASE_CONFIG = { projectId: 'dokon-8a9ea', authDomain: 'dokon-8a9ea.firebaseapp.com', storageBucket: 'dokon-8a9ea.firebasestorage.app', messagingSenderId: '159133077302' };
-const FB_VER = '10.12.2';
+const FB_VER = '13.5.1';
 const VER = '1.0';
 
 // ---------- ёрдамчилар ----------
@@ -414,6 +446,7 @@ const hm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(
 // ---------- белгилар ----------
 const sv = p => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const I = {
+  cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>',
   home: sv('<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
   receipt: sv('<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>'),
   wallet: sv('<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/>'),
@@ -468,6 +501,10 @@ const Demo = {
   saveSale(o) { S.sales[o.date] = o; changed(); },
   delSale(d) { delete S.sales[d]; changed(); },
   saveShop(o) { Object.assign(S.shop, o); changed(); },
+  imgs: {},
+  saveImgs(id, from, arr) { arr.forEach((d, i) => { this.imgs[id + '_' + (from + i)] = d; }); },
+  getImg(id, i) { return Promise.resolve(this.imgs[id + '_' + i] || null); },
+  delImgs(id, n) { for (let i = 0; i < n; i++) delete this.imgs[id + '_' + i]; },
   async ensure() {},
 };
 function makeDemo() {
@@ -524,7 +561,7 @@ const FB = {
     if (!FIREBASE_CONFIG) throw new Error('База уланмаган');
     const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
     const [a, m] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js')]);
-    this.m = m; const app = a.initializeApp(FIREBASE_CONFIG);
+    this.m = m; const app = this.app = a.initializeApp(FIREBASE_CONFIG);
     try { this.db = m.initializeFirestore(app, { localCache: m.persistentLocalCache({ tabManager: m.persistentMultipleTabManager() }) }); }
     catch (e) { this.db = m.getFirestore(app); }
   },
@@ -569,7 +606,128 @@ const FB = {
   saveSale(o) { this.put('sales', o.date, o); },
   delSale(d) { this.del('sales', d); },
   saveShop(o) { this.put('meta', 'settings', o, true); },
+  saveImgs(id, from, arr) { arr.forEach((d, i) => this.put('img', id + '_' + (from + i), { d, inv: id, t: Date.now() })); },
+  async getImg(id, i) { const s = await this.m.getDoc(this.ref('img', id + '_' + i)); return s.exists() ? s.data().d : null; },
+  delImgs(id, n) { for (let i = 0; i < n; i++) this.del('img', id + '_' + i); },
 };
+
+// ---------- расм ва сунъий интеллект ----------
+const AI_MODELS = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+const AI_PROMPT = `You are reading photo(s) of a goods delivery invoice (накладная / счёт-фактура / нақладной / list of goods) received by a food store in Uzbekistan. It can be printed or handwritten, in Russian or Uzbek (Cyrillic or Latin script).
+Return ONLY JSON of this shape:
+{"supplier": string, "date": "YYYY-MM-DD" or "", "total": number, "items": [{"name": string, "qty": number, "unit": string, "price": number, "sum": number}]}
+Rules:
+- One item per product row. Skip header rows, subtotal/total rows, VAT rows, signatures and stamps.
+- name: the product name as written (keep the original language and script), including size/weight/flavour if written (e.g. "Coca-Cola 1.5 л", "Ун 1-нав 50 кг"). Only fix obvious recognition noise.
+- qty: quantity as a number (decimal point "."). unit: short unit as written, e.g. кг, г, л, шт, дона, пачка, блок, коробка, мешок, ящик, бутылка, банка, пакет.
+- price: price for ONE unit in so'm. sum: row amount in so'm. Plain numbers, no spaces or thousand separators.
+- If one of qty / price / sum is missing or unreadable, compute it from the other two. Check qty × price ≈ sum for every row and fix misread digits so the row math and the document total agree.
+- Amounts may be written in thousands (e.g. "12,5" meaning 12 500 so'm): use the row math and the total to pick the right scale.
+- supplier: the seller / supplier company name if visible (not the buyer). date: the invoice date if visible.
+- total: the grand total written on the document, 0 if there is none.
+- Several photos are pages of the same invoice: combine their rows without duplicates.
+- If it is not an invoice or nothing is readable, return {"supplier":"","date":"","total":0,"items":[]}.`;
+function aiParse(t) {
+  let j; const raw = String(t || '').replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, '');
+  try { j = JSON.parse(raw); } catch { const m = raw.match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; }
+  if (Array.isArray(j)) j = { items: j };
+  const nu = u => { const k = String(u || '').toLowerCase().trim(); return UNIT_OF[k] || UNIT_OF[k.replace(/\.$/, '')] || (k ? k.slice(0, 10) : 'дона'); };
+  const n = v => +String(v == null ? '' : v).replace(/\s/g, '').replace(',', '.') || 0;
+  const items = (Array.isArray(j.items) ? j.items : []).map(x => {
+    let q = n(x.qty), p = n(x.price); const s = n(x.sum);
+    if (!p && q && s) p = s / q; if (!q && p && s) q = Math.round(s / p * 1000) / 1000; if (!q && !p && s) { q = 1; p = s; }
+    q = Math.round(q * 1000) / 1000; p = Math.round(p);
+    return { n: cap(String(x.name || '').trim().slice(0, 80)), q, u: nu(x.unit), p, s: Math.round(q * p) };
+  }).filter(x => x.n && (x.q || x.p));
+  const d = String(j.date || ''), date = /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today() && d >= addM(today(), -6) ? d : '';
+  return { items, sup: String(j.supplier || '').trim().slice(0, 60), date, total: Math.round(n(j.total)) };
+}
+const AI = {
+  m: null, ai: null,
+  ready: () => !!(window.__aiMock || (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.appId)),
+  async read(datas) {
+    if (window.__aiMock) return aiParse(await window.__aiMock(datas));
+    if (!this.ready()) throw Object.assign(new Error('noai'), { code: 'noai' });
+    await withTimeout(FB.init(), 25000);
+    if (!this.m) this.m = await withTimeout(import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-ai.js`), 25000);
+    if (!this.ai) this.ai = this.m.getAI(FB.app, { backend: new this.m.GoogleAIBackend() });
+    const parts = [AI_PROMPT, ...datas.map(d => ({ inlineData: { data: d.split(',')[1], mimeType: 'image/jpeg' } }))];
+    let last;
+    for (const name of AI_MODELS) {
+      try {
+        const model = this.m.getGenerativeModel(this.ai, { model: name, generationConfig: { responseMimeType: 'application/json', temperature: 0 } });
+        const r = await withTimeout(model.generateContent(parts), 120000);
+        return aiParse(r.response.text());
+      } catch (e) { last = e; if (!/404|not.?found|429|quota|exhaust|rate|503|500|unavailable|overload|internal|model/i.test(String((e && e.message) || e))) break; }
+    }
+    throw last;
+  },
+};
+function aiErr(e) {
+  const t = String(((e && e.code) || '') + ' ' + ((e && e.message) || e));
+  if (/noai/.test(t)) return '📎 Расм қўшилди. Автоматик ўқиш ҳали уланмаган — товарларни қўлда ёзинг.';
+  if (/429|quota|exhaust|rate/i.test(t)) return '⏳ Бепул лимит вақтинча тугади. Бироздан кейин «Қайта ўқиш»ни босинг — расм сақланиб турибди.';
+  if (/timeout|network|fetch|offline|unavailable|import/i.test(t)) return '📡 Интернет секин ёки йўқ. Расм сақланиб турибди — кейинроқ «Қайта ўқиш»ни босинг.';
+  if (/app.?check|403|permission|api.?key|forbidden|unauth/i.test(t)) return '🔒 Сунъий интеллект ҳали тўлиқ уланмаган (Firebase созламаси).';
+  return '⚠️ Ўқиб бўлмади: ' + esc(t.slice(0, 140));
+}
+function loadImage(src) {
+  return new Promise((ok, no) => { const u = typeof src === 'string' ? src : URL.createObjectURL(src), im = new Image();
+    im.onload = () => { ok(im); if (u !== src) setTimeout(() => URL.revokeObjectURL(u), 3000); }; im.onerror = () => no(new Error('img')); im.src = u; });
+}
+function toJpeg(im, max, q) {
+  const w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', q);
+}
+const keepJpeg = im => { let d = toJpeg(im, 1280, .62); if (d.length > 850000) d = toJpeg(im, 1000, .5); if (d.length > 850000) d = toJpeg(im, 800, .42); return d; };
+function viewImg(src) {
+  const v = document.createElement('div'); v.className = 'iv';
+  v.innerHTML = `<div class="iv-sc"><img src="${src}" alt=""></div><button class="iv-x" aria-label="Ёпиш">${I.x}</button><div class="iv-h">Катталаштириш учун расмни босинг</div>`;
+  document.body.appendChild(v); requestAnimationFrame(() => v.classList.add('on'));
+  const sc = v.querySelector('.iv-sc'), im = v.querySelector('img');
+  im.addEventListener('click', e => { const r = im.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, z = !v.classList.contains('z'); v.classList.toggle('z', z);
+    if (z) requestAnimationFrame(() => { sc.scrollLeft = fx * sc.scrollWidth - sc.clientWidth / 2; sc.scrollTop = fy * sc.scrollHeight - sc.clientHeight / 2; }); });
+  v.querySelector('.iv-x').addEventListener('click', () => { v.classList.remove('on'); setTimeout(() => v.remove(), 260); });
+}
+function renderPh(scan) {
+  const box = $('#f-phl'); if (!box || !FORM) return;
+  box.innerHTML = FORM.pics.map((d, i) => `<div class="ph-it${scan ? ' scan' : ''}" data-a="phOpen" data-i="${i}" style="--i:${i}"><img src="${d}" alt=""><button class="x" data-a="phDel" data-i="${i}" aria-label="Ўчириш">${I.x}</button></div>`).join('');
+}
+async function onPhotos(files) {
+  files = [...(files || [])].slice(0, 4); if (!files.length || !FORM) return;
+  const st = $('#f-phs'), form = FORM;
+  st.innerHTML = '<div class="ph-st"><span class="dots"><i></i><i></i><i></i></span><span>Расм тайёрланмоқда…</span></div>';
+  for (const f of files) { try { const im = await loadImage(f); form.big.push(toJpeg(im, 1800, .85)); form.pics.push(keepJpeg(im)); } catch {} }
+  if (FORM !== form) return;
+  if (!form.pics.length) { st.innerHTML = ''; return toast('Расмни очиб бўлмади — бошқа расм танланг'); }
+  readPhotos();
+}
+async function readPhotos() {
+  const st = $('#f-phs'), form = FORM; if (!st || !form || !form.big.length) return;
+  if (!AI.ready()) { renderPh(false); st.innerHTML = `<div class="pnote">${aiErr({ code: 'noai' })}</div>`; return; }
+  renderPh(true);
+  st.innerHTML = '<div class="ph-st"><span class="dots"><i></i><i></i><i></i></span><span>🤖 Сунъий интеллект ўқияпти… 10–30 сония</span></div>';
+  try {
+    const r = await AI.read(form.big);
+    if (FORM !== form) return;
+    renderPh(false); $$('#f-phl .ph-it').forEach(x => x.classList.add('ok'));
+    if (!r.items.length) { st.innerHTML = '<div class="pnote">🤔 Расмда товар топилмади. Накладной тўлиқ ва аниқ тушганини текширинг ёки қўлда ёзинг.</div>'; return; }
+    FORM.items = FORM.items.filter(it => !it.ai && (it.n || it.q || it.p)).concat(r.items.map(x => ({ ...x, ai: 1 })));
+    if (r.sup && !$('#f-sup').value) $('#f-sup').value = r.sup;
+    if (r.date) $('#f-date').value = r.date;
+    renderItems(true); updTotal(); updAgain(); const q = $('.qf'); if (q) q.classList.add('closed');
+    const calc = r.items.reduce((a, x) => a + x.s, 0), okT = r.total && Math.abs(r.total - calc) <= Math.max(2, r.total * .001);
+    st.innerHTML = r.total && !okT ? `<div class="pnote">⚠️ ${r.items.length} та товар ўқилди. Накладнойдаги жами: <b>${fmt(r.total)}</b>, ҳисобланди: <b>${fmt(calc)}</b> — товарларни расм билан солиштириб чиқинг.</div>`
+      : `<div class="pnote ok">✅ ${r.items.length} та товар ўқилди${okT ? ` · жами накладнойдагидек: <b>${fmt(calc)}</b>` : ''}. Расм билан бир солиштириб, «Сақлаш»ни босинг.</div>`;
+    toast(`✨ Расмдан ${r.items.length} та товар ўқилди`);
+  } catch (e) {
+    if (FORM !== form) return;
+    console.error(e); renderPh(false);
+    st.innerHTML = `<div class="pnote">${aiErr(e)}</div><button class="btn ghost block" data-a="phRetry" style="margin-bottom:12px">🔁 Қайта ўқиш</button>`;
+  }
+}
 function err(e) {
   console.error(e); const c = (e && e.code) || '', m = (e && e.message) || String(e);
   const t = c === 'permission-denied' ? '⛔ База рухсат бермади (Rules)' : (c === 'unavailable' || /timeout|network|fetch|import/i.test(m)) ? '📡 Интернет йўқ ёки жуда секин — қайта босиб кўринг' : '⚠️ Хатолик: ' + esc(c || m);
@@ -1117,12 +1275,15 @@ function invText(o) {
 }
 function invForm(o) {
   FORM = o ? { ...JSON.parse(JSON.stringify(o)), ed: true } : { id: rid(16), date: today(), sup: '', items: [], ed: false };
+  FORM.pics = []; FORM.big = [];
   const fresh = !FORM.items.length; if (fresh) FORM.items.push(blankItem());
   const sh = openSheet(`<div class="sh-h"><h2>${FORM.ed ? '✏️ Накладнойни таҳрирлаш' : '🧾 Янги накладной'}</h2><button class="icon-btn" data-a="close" aria-label="Ёпиш">${I.x}</button></div>
   <div class="two"><div class="field"><label>Сана</label><input class="inp" type="date" id="f-date" value="${FORM.date}" max="${today()}"></div><div class="field"><label>Етказиб берувчи</label><input class="inp" id="f-sup" list="dl-sup" placeholder="Фирма номи" value="${esc(FORM.sup)}" autocomplete="off"></div></div>
   <datalist id="dl-sup">${Object.keys(S.cat.s).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
   <datalist id="dl-prod">${Object.values(S.cat.p).map(x => `<option value="${esc(x.n)}">`).join('')}</datalist>
-  <div class="qf${fresh ? '' : ' closed'}"><button class="qf-h" data-a="qfToggle">${I.spark}<span>Тез тўлдириш — матндан</span><i class="ch">${I.down}</i></button>
+  <div class="ph"><label class="ph-btn"><input type="file" accept="image/*" multiple id="f-file"><span class="ph-ic">${I.cam}</span><span class="ph-tx"><b>Накладной расмидан тўлдириш</b><small>Суратга олинг ёки галереядан танланг — ўзи ўқиб ёзади</small></span></label>
+    ${FORM.ph ? `<div class="hint" style="margin:8px 2px 0">📷 Бу накладнойда аввал ${FORM.ph} та расм бор.</div>` : ''}<div class="ph-list" id="f-phl"></div><div id="f-phs"></div></div>
+  <div class="qf closed"><button class="qf-h" data-a="qfToggle">${I.spark}<span>Тез тўлдириш — матндан</span><i class="ch">${I.down}</i></button>
     <div class="qf-b"><textarea class="inp" id="f-text" rows="4" placeholder="Ҳар қаторга битта товар:&#10;Ун 10 қоп 290000&#10;Шакар 50 кг 12500&#10;Ёғ 20 л 24000"></textarea>
     <div class="qf-btns"><button class="btn ghost" data-a="qfPaste">${I.paste} Қўйиш</button><button class="btn primary" data-a="qfParse">${I.spark} Ажратиш</button></div>
     <div class="qf-tip">Телеграмдаги рўйхатни нусхалаб қўйинг ёки клавиатурадаги 🎤 микрофон билан айтиб ёзинг — илова ўзи товар, сони ва нархига ажратади.</div></div></div>
@@ -1132,6 +1293,7 @@ function invForm(o) {
   renderItems(); updTotal(); updAgain();
   const box = $('#f-items', sh.el); box.addEventListener('input', onItemInput); box.addEventListener('change', onItemInput);
   $('#f-sup', sh.el).addEventListener('input', updAgain);
+  $('#f-file', sh.el).addEventListener('change', e => { const f = e.target.files; onPhotos(f); e.target.value = ''; });
 }
 function itemSum(it) { return `<span>${it.q && it.p ? `${num(it.q)} ${esc(it.u)} × ${fmt(it.p)}` : 'Сони × нархи'}</span><b class="num">${fmt(it.s || 0)} сўм</b>`; }
 function renderItems(anim) {
@@ -1314,14 +1476,19 @@ const ACT = {
   openSale: t => { closeAll(); saleForm(t.dataset.d && t.dataset.d <= today() ? t.dataset.d : today()); },
   openInv: t => {
     const o = S.inv.find(x => x.id === t.dataset.id); if (!o) return;
-    openSheet(`<div class="sh-h"><div><h2>${esc(o.sup || 'Накладной')}</h2><small>${dayLabelY(o.date)}, ${WD[pd(o.date).getDay()]}${o.ts ? ' · ' + hm(o.ts) : ''}${o.by ? ' · ' + esc(o.by) : ''}</small></div><button class="icon-btn" data-a="close" aria-label="Ёпиш">${I.x}</button></div>
+    const sh = openSheet(`<div class="sh-h"><div><h2>${esc(o.sup || 'Накладной')}</h2><small>${dayLabelY(o.date)}, ${WD[pd(o.date).getDay()]}${o.ts ? ' · ' + hm(o.ts) : ''}${o.by ? ' · ' + esc(o.by) : ''}</small></div><button class="icon-btn" data-a="close" aria-label="Ёпиш">${I.x}</button></div>
+    ${o.ph ? `<div class="ph-list ph-view">${Array.from({ length: o.ph }, (_, i) => `<div class="ph-it ld" data-a="phOpen" data-i="${i}"></div>`).join('')}</div>` : ''}
     <table class="dt">${(o.items || []).map(it => `<tr><td><b>${esc(it.n)}</b><div class="q">${num(it.q)} ${esc(it.u)} × ${fmt(it.p)}</div></td><td class="num">${fmt(it.s)}</td></tr>`).join('')}<tr><td><b>Жами</b></td><td class="num" style="font-size:18px">${fmt(o.total)} сўм</td></tr></table>
     <div class="btn-row"><button class="btn ghost" data-a="invEdit" data-id="${esc(o.id)}">${I.edit} Таҳрир</button><button class="btn ghost" data-a="invShare" data-id="${esc(o.id)}">${I.send} Телеграм</button></div>
     <button class="btn danger block" style="margin-top:10px" data-a="invDel" data-id="${esc(o.id)}">${I.trash} Ўчириш</button>`);
+    if (o.ph) $$('.ph-view .ph-it', sh.el).forEach((el, i) => { Promise.resolve(store.getImg(o.id, i)).then(d => { el.classList.remove('ld'); el.innerHTML = d ? `<img src="${d}" alt="">` : '<span class="ph-no">📷<br>йўқ</span>'; }).catch(() => { el.classList.remove('ld'); el.innerHTML = '<span class="ph-no">📡<br>интернет</span>'; }); });
   },
   invEdit: t => { const o = S.inv.find(x => x.id === t.dataset.id); closeAll(); if (o) setTimeout(() => invForm(o), 60); },
   invShare: t => { const o = S.inv.find(x => x.id === t.dataset.id); if (o) shareText(invText(o)); },
-  invDel: t => { const id = t.dataset.id; confirmSheet('Накладнойни ўчирайми?', 'Ўчирилгач, уни қайтариб бўлмайди.', '🗑 Ҳа, ўчириш', () => { store.delInv(id); toast('🗑 Ўчирилди'); }); },
+  invDel: t => { const id = t.dataset.id, o = S.inv.find(x => x.id === id); confirmSheet('Накладнойни ўчирайми?', 'Ўчирилгач, уни қайтариб бўлмайди.', '🗑 Ҳа, ўчириш', () => { store.delInv(id); if (o && o.ph) store.delImgs(id, o.ph); toast('🗑 Ўчирилди'); }); },
+  phOpen: t => { const im = t.querySelector('img'); if (im) viewImg(im.src); },
+  phDel: t => { if (!FORM) return; const i = +t.dataset.i; FORM.pics.splice(i, 1); FORM.big.splice(i, 1); renderPh(false); if (!FORM.pics.length) $('#f-phs').innerHTML = ''; },
+  phRetry: () => readPhotos(),
   openExp: t => { const o = S.exp.find(x => x.id === t.dataset.id); if (o) { closeAll(); expForm(o); } },
   qfToggle: () => $('.qf').classList.toggle('closed'),
   qfPaste: async () => { try { const t = await navigator.clipboard.readText(); if (t && t.trim()) { $('#f-text').value = t; ACT.qfParse(); } else toast('Буферда матн йўқ'); } catch { toast('Майдонни босиб туриб «Вставить»ни танланг'); $('#f-text').focus(); } },
@@ -1345,7 +1512,8 @@ const ACT = {
     const d = $('#f-date').value || today();
     const o = { id: FORM.id, date: d > today() ? today() : d, sup: $('#f-sup').value.trim(), items, total: items.reduce((a, x) => a + x.s, 0), by: FORM.by || S.me || '', ts: FORM.ts || Date.now() };
     if (FORM.ed) o.upd = Date.now();
-    store.saveInv(o); closeAll(); burst();
+    const pics = FORM.pics || [], ph0 = +FORM.ph || 0; if (ph0 || pics.length) o.ph = ph0 + pics.length;
+    store.saveInv(o); if (pics.length) store.saveImgs(o.id, ph0, pics); closeAll(); burst();
     toast(`✅ Накладной сақланди · ${short(o.total)}`, '📤 Телеграмга', () => shareText(invText(o)));
   },
   saleDay: t => { if (SALE) SALE.d = t.dataset.v; },
@@ -1446,6 +1614,14 @@ try {
   if (vv) { const f = () => { r.setProperty('--vvt', vv.offsetTop + 'px'); r.setProperty('--vvh', vv.height + 'px'); }; vv.addEventListener('resize', f); vv.addEventListener('scroll', f); f(); }
   document.addEventListener('input', e => { const t = e.target; if (!t.classList || !t.classList.contains('pin')) return; const v = t.value.replace(/\D/g, '').slice(0, 4); if (v !== t.value) t.value = v; if (v.length === 4) setTimeout(() => t.blur(), 120); });
   document.addEventListener('keydown', e => { const t = e.target; if (e.key !== 'Enter' || !t.dataset || !t.dataset.next) return; e.preventDefault(); const n = document.getElementById(t.dataset.next); if (n) n.focus(); });
+})();
+(function aiTest() {
+  if (location.hash !== '#aitest') return;
+  setTimeout(async () => {
+    const out = m => openSheet(`<div class="sh-h"><h2>🤖 AI синов</h2><button class="icon-btn" data-a="close">${I.x}</button></div><pre style="white-space:pre-wrap;font-size:12px;line-height:1.45">${esc(m)}</pre>`);
+    try { const im = await loadImage('test/nakladnoy.jpg?' + Date.now()), t0 = Date.now(), r = await AI.read([toJpeg(im, 1800, .85)]); out(`OK ${((Date.now() - t0) / 1000).toFixed(1)}s\n` + JSON.stringify(r, null, 1)); }
+    catch (e) { out('ERROR: ' + ((e && e.code) || '') + ' ' + ((e && e.message) || e)); }
+  }, 3500);
 })();
 (function splash() {
   const sp = document.getElementById('splash'); if (!sp) return;
