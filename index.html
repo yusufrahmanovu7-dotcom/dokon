@@ -1796,7 +1796,9 @@ async function buildPDF(R, auto) {
   // пастки колонтитул
   const pages = doc.getNumberOfPages(), stamp = new Date(), gen = `${dmy(today())}, ${pad(stamp.getHours())}:${pad(stamp.getMinutes())}`;
   for (let i = 1; i <= pages; i++) {
-    doc.setPage(i); doc.setDrawColor(150); doc.setLineWidth(0.2); doc.line(L, H - 15, W - RM, H - 15);
+    doc.setPage(i);
+    if (S.mode === 'demo') { try { doc.saveGraphicsState(); doc.setGState(new doc.GState({ opacity: 0.09 })); F('bold', 96, [120, 120, 130]); const ww = doc.getTextWidth('НАМУНА'), an = 35 * Math.PI / 180; doc.text('НАМУНА', W / 2 - ww / 2 * Math.cos(an), H / 2 + ww / 2 * Math.sin(an), { angle: 35 }); doc.restoreGraphicsState(); } catch {} }
+    doc.setDrawColor(150); doc.setLineWidth(0.2); doc.line(L, H - 15, W - RM, H - 15);
     F('normal', 8.5, [110, 112, 120]); doc.text(`«${shop}» · Ҳисобот № ${R.no}`, L, H - 10.5); doc.text(`Саҳифа ${i} / ${pages}`, W - RM, H - 10.5, { align: 'right' });
     F('italic', 8, [140, 142, 150]); doc.text(`Ҳужжат «Дўкон ҳисоби» тизимида автоматик тузилди: ${gen}`, L, H - 6.5);
   }
