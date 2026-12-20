@@ -1,0 +1,16 @@
+{
+  "name": "Yunar Weather",
+  "short_name": "Yunar",
+  "description": "Андижон об-ҳавоси: жаҳон моделлари ва сунъий интеллект асосидаги прогноз",
+  "lang": "uz-Cyrl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0f15",
+  "theme_color": "#0a0f15",
+  "icons": [
+    { "src": "icon-192.png?v=1", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png?v=1", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
