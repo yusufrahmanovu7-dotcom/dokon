@@ -1,0 +1,68 @@
+name: Yunar Sky
+
+# Каждые 3 часа: точный прогноз для Андижана и уведомления о дожде/снеге.
+# Данные публикуются в ветку sky-data (main не меняется).
+on:
+  schedule:
+    - cron: '15 */3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'sky/tools/**'
+      - '.github/workflows/yunar-sky.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yunar-sky
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: sky/tools
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: .sky-state
+          key: sky-state-${{ github.run_id }}
+          restore-keys: sky-state-
+
+      - name: Install
+        run: npm install --prefix sky/tools --no-audit --no-fund
+
+      - name: Previous data
+        run: |
+          mkdir -p out
+          curl -fsSL -o out/andijan.json "https://raw.githubusercontent.com/${{ github.repository }}/sky-data/andijan.json" || rm -f out/andijan.json
+
+      - name: Forecast and alerts
+        id: run
+        continue-on-error: true
+        run: node sky/tools/run.mjs
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .sky-state
+          key: sky-state-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Publish data
+        if: always()
+        run: |
+          test -f out/push.json || exit 0
+          cd out
+          git init -q -b sky-data
+          git add -A
+          git -c user.name="Yunar Sky" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Yunar Sky data"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" sky-data
+
+      - name: Result
+        if: steps.run.outcome == 'failure'
+        run: exit 1

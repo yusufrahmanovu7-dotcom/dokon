@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Yunar Sky</title>
+<meta name="description" content="Yunar Sky — точный прогноз погоды для Андижана и других городов.">
+<meta name="theme-color" content="#0a0f15">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yunar Sky">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://raw.githubusercontent.com">
+<style>
+:root{--t2:rgba(255,255,255,.8);--t3:rgba(255,255,255,.58);--line:rgba(255,255,255,.15);--card:rgba(6,16,36,.24);--gold:#f3c65f;--cyan:#8bd8ff;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#0a0f15;color:#fff;font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;color-scheme:dark;-webkit-text-size-adjust:100%}
+button,a{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;background:radial-gradient(130% 90% at 50% 40%,#16263d 0%,#0c1524 42%,#070b12 100%);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1),visibility .9s}
+#splash.out{opacity:0;transform:scale(1.08);visibility:hidden}
+.st{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.15;animation:tw 2.6s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.85}}
+.sp{position:relative;width:min(80vw,360px);display:flex;flex-direction:column;align-items:center}
+.halo{position:absolute;left:50%;top:38%;width:130%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,200,100,.3) 0%,rgba(255,200,100,.1) 35%,rgba(120,170,255,.06) 55%,transparent 70%);transform:translate(-50%,-50%);animation:halo 2.2s ease-out both}
+@keyframes halo{from{opacity:0;transform:translate(-50%,-50%) scale(.5)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.rays{position:absolute;left:50%;top:38%;width:150%;aspect-ratio:1;margin:-75% 0 0 -75%;opacity:0;animation:fade 1.6s .4s ease-out forwards,spin 40s linear infinite}
+@keyframes fade{to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.emb{position:relative;width:76%;animation:emb 1.5s cubic-bezier(.2,.9,.25,1) .15s both}
+@keyframes emb{0%{opacity:0;transform:translateY(22px) scale(.8)}55%{opacity:1}100%{opacity:1;transform:none}}
+.ttl{position:relative;width:100%;margin-top:2%;clip-path:inset(0 100% 0 0);animation:wipe 1.1s cubic-bezier(.65,.05,.25,1) 1s forwards}
+@keyframes wipe{to{clip-path:inset(0 0 0 0)}}
+.ld{position:absolute;bottom:calc(56px + var(--sb));left:0;right:0;display:flex;justify-content:center;gap:7px;opacity:0;animation:fade .5s 2.8s forwards}
+.ld i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:dot .9s ease-in-out infinite alternate}
+.ld i:nth-child(2){animation-delay:.2s}.ld i:nth-child(3){animation-delay:.4s}
+@keyframes dot{from{opacity:.25;transform:scale(.7)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="splash">
+ <div class="sp">
+  <div class="halo"></div>
+  <svg class="rays" viewBox="-100 -100 200 200" aria-hidden="true"><defs><radialGradient id="rg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset=".15" stop-color="#ffd27a" stop-opacity=".26"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient><path id="w" d="M0 0L-5 -100H5Z"/></defs><g fill="url(#rg)"><use href="#w"/><use href="#w" transform="rotate(30)"/><use href="#w" transform="rotate(60)"/><use href="#w" transform="rotate(90)"/><use href="#w" transform="rotate(120)"/><use href="#w" transform="rotate(150)"/><use href="#w" transform="rotate(180)"/><use href="#w" transform="rotate(210)"/><use href="#w" transform="rotate(240)"/><use href="#w" transform="rotate(270)"/><use href="#w" transform="rotate(300)"/><use href="#w" transform="rotate(330)"/></g></svg>
+  <img class="emb" src="emblem.webp" alt="">
+  <img class="ttl" src="title.webp" alt="Yunar Sky">
+ </div>
+ <div class="ld" aria-hidden="true"><i></i><i></i><i></i></div>
+</div>
+<script>{const s=document.getElementById('splash');for(let i=0;i<46;i++){const e=document.createElement('i');e.className='st';e.style.cssText=`left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*100).toFixed(1)}%;animation-delay:${(Math.random()*2.6).toFixed(2)}s;transform:scale(${(.6+Math.random()*.9).toFixed(2)})`;s.prepend(e)}}</script>
+
+<svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<div class="bg" id="bg1"></div><div class="bg" id="bg2"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<style>
+.bg{position:fixed;inset:0;background:#0a0f15}
+#bg2{opacity:0;transition:opacity 1.2s ease}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#app{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:calc(86px + var(--sb))}
+#app.nodata .dx{display:none}
+.wrap{max-width:560px;margin:0 auto}
+.rise{animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.swl{animation:swl .5s cubic-bezier(.2,.8,.2,1) both}
+.swr{animation:swr .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes swl{from{opacity:0;transform:translateX(44px)}to{opacity:1;transform:none}}
+@keyframes swr{from{opacity:0;transform:translateX(-44px)}to{opacity:1;transform:none}}
+.hero{text-align:center;padding:calc(var(--st) + 28px) 16px 26px}
+.brand{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:var(--gold);margin-bottom:6px}
+.brand img{width:28px;height:auto}
+.city{font-size:34px;font-weight:400;margin:0;line-height:1.15}
+.temp{font-size:104px;font-weight:200;line-height:1;margin:4px 0 2px 24px;letter-spacing:-3px;font-variant-numeric:tabular-nums}
+.cond,.hl{font-size:20px;font-weight:500}
+.cond{color:var(--t2)}
+#bar{position:fixed;inset:0 0 auto;z-index:5;padding:calc(var(--st) + 8px) 16px 8px;text-align:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility .25s;background:rgba(0,0,0,.14);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#bar.on{opacity:1;visibility:visible}
+#bar b{display:block;font-size:17px;font-weight:600}
+#bar span{font-size:14px;color:var(--t2)}
+.card,.tile{background:var(--card);border:.5px solid rgba(255,255,255,.1);border-radius:18px}
+.card{margin:0 16px 12px;padding:12px 14px}
+h3{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:13px;font-weight:600;color:var(--t3)}
+.card>h3{padding-bottom:9px;border-bottom:.5px solid var(--line)}
+h3 svg{width:15px;height:15px;flex:none}
+.sum{margin:0 0 6px;padding-bottom:10px;border-bottom:.5px solid var(--line);font-size:15px;line-height:1.4}
+.err{text-align:center;padding:22px 16px}
+.err p{color:var(--t2);margin:6px 0 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:14px;background:rgba(255,255,255,.13);font-weight:600;font-size:17px}
+.btn.g{background:var(--gold);color:#1b1404}
+.hs{overflow-x:auto;margin:0 -14px;padding:2px 6px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hs::-webkit-scrollbar{display:none}
+.hr{display:flex;width:max-content}
+.hc{flex:none;width:58px;display:grid;justify-items:center;align-items:center;grid-template-rows:22px 40px 16px 26px;font-size:15px;font-weight:600}
+.hc .ic{width:34px;height:34px}
+.hc b{font-size:18px;font-weight:500}
+.nw{font-weight:700}
+.pp{font-size:13px;font-weight:600;color:var(--cyan)}
+.ev b{font-size:13px;font-weight:600;color:var(--gold)}
+.day{display:grid;grid-template-columns:74px 34px 42px minmax(0,1fr) 42px;align-items:center;column-gap:8px;min-height:50px;border-top:.5px solid var(--line);font-size:17px;font-weight:500}
+#days>.day:first-child{border-top:0}
+.dic{display:grid;justify-items:center;line-height:1.05}
+.dic .ic{width:30px;height:30px}
+.lo{color:var(--t3);text-align:right}
+.hi{text-align:right}
+.bar{position:relative;height:5px;border-radius:3px;background:rgba(0,0,0,.24)}
+.bar i{position:absolute;top:0;bottom:0;border-radius:3px}
+.bar b,.gb b{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px rgba(0,0,0,.3)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 16px 12px}
+.tile{padding:12px 14px;aspect-ratio:1;display:flex;flex-direction:column;overflow:hidden}
+.tile h3{margin-bottom:6px}
+.v{font-size:34px;font-weight:500;line-height:1.1}
+.v small{font-size:17px;font-weight:600;margin-left:4px}
+.lv{font-size:17px;font-weight:600;line-height:1.25}
+.tx{margin-top:auto;font-size:14px;line-height:1.3;color:var(--t2)}
+.gb{position:relative;height:5px;border-radius:3px;margin:10px 0 6px;background:linear-gradient(90deg,#3ec46d,#a8d84e,#f5d547,#f59e42,#ef5350,#b96ad9)}
+.dg{flex:1;position:relative;min-height:56px;margin:2px 0}
+.dg svg{position:absolute;inset:0;width:100%;height:100%}
+</style>
+<div id="bar" aria-hidden="true"><b id="bcity">Андижан</b><span id="bsub"></span></div>
+
+<main id="app" class="nodata">
+<div class="wrap" id="main">
+ <section class="hero" id="hero">
+  <div class="brand"><img src="emblem.webp" alt="">Yunar Sky</div>
+  <h1 class="city" id="city">Андижан</h1>
+  <div class="temp" id="tmp">–</div>
+  <div class="cond" id="cond">Загрузка…</div>
+  <div class="hl" id="hl">&nbsp;</div>
+ </section>
+ <section class="card err" id="err" hidden><b>Не удалось загрузить погоду</b><p>Проверьте подключение к интернету.</p><button class="btn g" id="retry">Повторить</button></section>
+ <section class="card dx" aria-label="Почасовой прогноз"><p class="sum" id="sum"></p><div class="hs"><div class="hr" id="hrs"></div></div></section>
+ <section class="card dx"><h3><i data-i="cal"></i>Прогноз на 10 дней</h3><div id="days"></div></section>
+ <div class="grid dx" id="grid"></div>
+</div>
+</main>
+
+<style>
+#tb{position:fixed;inset:auto 0 0;z-index:6;display:flex;align-items:center;padding:4px 12px calc(4px + var(--sb));background:rgba(6,12,24,.34);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:.5px solid var(--line)}
+#tb button{width:44px;height:44px;display:grid;place-items:center;position:relative}
+#tb button svg{width:23px;height:23px}
+#dots{display:flex;align-items:center;justify-content:center;flex:1;flex-wrap:wrap}
+#dots button{width:20px}
+#dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}
+#dots .on i{background:#fff}
+#bell.on::after{content:"";position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+#sheet{position:fixed;inset:0;z-index:10;overflow-y:auto;background:linear-gradient(#0d1526,#0a0f15 60%);padding:calc(var(--st) + 12px) 16px calc(24px + var(--sb));transform:translateY(100%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility .45s}
+#sheet.on{transform:none;visibility:visible}
+#sheet>*{max-width:560px;margin-left:auto;margin-right:auto}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sh img{width:40px;height:auto}
+.sh h2{flex:1;margin:0;font-size:30px;font-weight:700}
+.sh button{min-height:44px;min-width:44px;display:grid;place-items:center;color:var(--gold);font-weight:600;font-size:17px}
+.sh button svg{width:22px;height:22px}
+.srch{display:flex;align-items:center;gap:8px;padding:0 4px 0 12px;border-radius:12px;background:rgba(255,255,255,.1);margin-bottom:12px}
+.srch>svg{width:18px;height:18px;opacity:.6;flex:none}
+#q{flex:1;height:44px;background:none;border:0;outline:0;color:#fff;font-size:17px;-webkit-appearance:none;appearance:none}
+#q::placeholder{color:rgba(255,255,255,.45)}
+#mic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none}
+#mic svg{width:20px;height:20px}
+#mic.on{background:#e5484d}
+.res{display:grid;gap:4px;margin-bottom:12px}
+.res button{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.06);min-height:48px}
+.res b{display:block;font-weight:600}
+.res small,.nores{color:var(--t3);font-size:13px}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+#chips button{min-height:38px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.08);font-size:15px}
+#chips button::before{content:"+ ";color:var(--gold)}
+.cl{display:grid;gap:10px}
+.cc{position:relative;display:flex;gap:10px;padding:12px 14px;border-radius:18px;min-height:100px;cursor:pointer;transition:transform .2s}
+.cc:active{transform:scale(.98)}
+.cc.sel{box-shadow:inset 0 0 0 2px var(--gold)}
+.cc b{display:block;font-size:22px;font-weight:700}
+.cc small{display:block;font-size:14px;color:var(--t2)}
+.cc .cd{margin-top:14px}
+.cc .ct{font-size:46px;font-weight:300;line-height:1;text-align:right}
+.cc .hl2{font-size:14px;color:var(--t2);text-align:right;margin-top:16px;white-space:nowrap}
+.del{display:none;width:28px;height:28px;border-radius:50%;background:#e5484d;color:#fff;font-weight:700;font-size:20px;line-height:1;flex:none;align-self:center;place-items:center}
+.cl.edit .del{display:grid}
+.src{font-size:13px;color:var(--t3);text-align:center;margin:26px 0 4px}
+.src a{text-decoration:underline}
+.modal{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
+.modal.on{display:flex}
+.mbox{width:100%;max-width:520px;background:#121a2a;border-radius:24px 24px 0 0;padding:24px 20px calc(18px + var(--sb));text-align:center;animation:up .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.mbox h2{font-size:22px;margin:12px 0 8px}
+.mbox p{color:var(--t2);font-size:15px;line-height:1.45;margin:0 0 12px}
+.mbox .btn{width:100%;margin-top:8px}
+.bellbig{width:64px;height:64px;margin:0 auto;border-radius:18px;display:grid;place-items:center;background:rgba(243,198,95,.15);color:var(--gold)}
+.bellbig svg{width:32px;height:32px}
+#nst{color:#fff;font-weight:600}
+#nst:empty{display:none}
+#shm{align-items:center;padding:calc(var(--st) + 16px) 16px calc(var(--sb) + 16px);background:rgba(0,0,0,.82)}
+#shm .box{width:100%;max-width:400px;text-align:center}
+#shimg{width:100%;max-height:62vh;object-fit:contain;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#shm p{color:var(--t2);font-size:14px;margin:12px 0}
+#shm .row{display:flex;gap:10px;justify-content:center}
+#toast{position:fixed;left:50%;bottom:calc(78px + var(--sb));z-index:30;transform:translate(-50%,20px);opacity:0;padding:10px 16px;border-radius:14px;background:rgba(20,26,38,.94);font-size:14px;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<nav id="tb">
+ <button id="bshare" aria-label="Поделиться"><i data-i="share"></i></button>
+ <div id="dots"></div>
+ <button id="bell" aria-label="Уведомления"><i data-i="bell"></i></button>
+ <button id="blist" aria-label="Города"><i data-i="list"></i></button>
+</nav>
+
+<section id="sheet" aria-label="Города">
+ <div class="sh"><img src="emblem.webp" alt=""><h2>Города</h2><button id="edit">Изменить</button><button id="close" aria-label="Закрыть"><i data-i="x"></i></button></div>
+ <div class="srch"><i data-i="search"></i><input id="q" type="search" placeholder="Поиск города" autocomplete="off" enterkeyhint="search" aria-label="Поиск города"><button id="mic" type="button" aria-label="Поиск голосом"><i data-i="mic"></i></button></div>
+ <div class="res" id="res"></div>
+ <div id="chips"></div>
+ <div class="cl" id="clist"></div>
+ <p class="src">Данные о погоде: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
+</section>
+
+<div class="modal" id="nmod" role="dialog" aria-label="Уведомления">
+ <div class="mbox">
+  <div class="bellbig"><i data-i="bell"></i></div>
+  <h2>Уведомления о дожде и снеге</h2>
+  <p>Yunar Sky предупредит, когда в Андижане точно будет дождь, сильный дождь, снег или гроза: вечером — о завтрашнем дне, утром — о сегодняшнем.</p>
+  <p id="nst"></p>
+  <button class="btn g" id="non">Включить уведомления</button>
+  <button class="btn" id="noff" hidden>Отключить</button>
+  <button class="btn" id="nclose">Закрыть</button>
+ </div>
+</div>
+<div class="modal" id="shm" role="dialog" aria-label="Картинка с погодой">
+ <div class="box">
+  <img id="shimg" alt="Погода">
+  <p>Нажмите и удерживайте картинку, чтобы сохранить её.</p>
+  <div class="row"><a class="btn g" id="shdl" download="yunar-sky.png">Скачать</a><button class="btn" id="shx">Закрыть</button></div>
+ </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+{
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const API='https://api.open-meteo.com/v1/forecast',GEO='https://geocoding-api.open-meteo.com/v1/search';
+const RAW='https://raw.githubusercontent.com/yusufrahmanovu7-dotcom/dokon/sky-data/';
+const INBOX='https://ntfy.sh/yunar-sky-inbox-k7q2m9x4';
+const HV='temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day';
+const DV='weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,uv_index_max,sunrise,sunset';
+const UZC=[['Андижан',40.7821,72.3442],['Асака',40.6415,72.2387],['Ташкент',41.2995,69.2401],['Наманган',40.9983,71.6726],['Фергана',40.3842,71.7843],['Коканд',40.5286,70.9425],['Маргилан',40.4711,71.7247],['Самарканд',39.6542,66.9597],['Бухара',39.7681,64.4556],['Карши',38.8606,65.7891],['Термез',37.2242,67.2783],['Джизак',40.1158,67.8422],['Гулистан',40.4897,68.7842],['Навои',40.0844,65.3792],['Ургенч',41.55,60.6333],['Нукус',42.4531,59.6103]];
+const WS=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const WD=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const MG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const CN={0:['Солнечно','Ясно'],1:['Преимущественно ясно'],2:['Переменная облачность'],3:['Облачно'],45:['Туман'],48:['Туман'],51:['Слабая морось'],53:['Морось'],55:['Сильная морось'],56:['Ледяная морось'],57:['Ледяная морось'],61:['Небольшой дождь'],63:['Дождь'],65:['Сильный дождь'],66:['Ледяной дождь'],67:['Ледяной дождь'],71:['Небольшой снег'],73:['Снег'],75:['Сильный снег'],77:['Снежная крупа'],80:['Небольшой ливень'],81:['Ливень'],82:['Сильный ливень'],85:['Снегопад'],86:['Сильный снегопад'],95:['Гроза'],96:['Гроза с градом'],99:['Гроза с градом']};
+const GR={clear:[['#2a6fc9','#5ea6ec'],['#060a1c','#1b2b55']],partly:[['#3d76bf','#8fb3d9'],['#0b1430','#2b3b64']],cloudy:[['#5b6b80','#9aa8b8'],['#151b27','#353f52']],fog:[['#7b8592','#b4bcc6'],['#20262f','#454d59']],drizzle:[['#46576d','#7c8ca0'],['#121823','#2e3848']],rain:[['#3a485b','#6b7a8e'],['#0e131c','#283241']],snow:[['#7d90a8','#c3d0de'],['#1b2333','#45526a']],thunder:[['#272b40','#535874'],['#0b0d17','#2a2d43']]};
+const DIRS=['Северный','Северо-восточный','Восточный','Юго-восточный','Южный','Юго-западный','Западный','Северо-западный'];
+const TS=[[-20,[74,108,247]],[-10,[91,156,246]],[0,[86,200,245]],[10,[126,217,154]],[20,[244,211,94]],[28,[246,160,77]],[36,[238,93,80]]];
+const IP={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',sunset:'<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 4v6M9 7l3 3 3-3"/>',wind:'<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',drop:'<path d="M12 3s6 6.4 6 10.5a6 6 0 0 1-12 0C6 9.4 12 3 12 3z"/>',thermo:'<path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/>',wave:'<path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',list:'<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0'),r0=Math.round;
+const fT=v=>v==null||isNaN(v)?'–':(r0(v)<0?'−'+Math.abs(r0(v)):r0(v))+'°';
+const dec=v=>v==null||isNaN(v)?'–':String(Math.round(v*10)/10).replace('.',',');
+const hm=s=>s?s.slice(11,16):'–';
+const lt=s=>Date.parse(s+':00Z');
+const iso=ms=>new Date(ms).toISOString().slice(0,16);
+const cat=c=>c==null?'cloudy':c<=1?'clear':c==2?'partly':c==3?'cloudy':c<=48?'fog':c<=57?'drizzle':c<=67?'rain':c<=77?'snow':c<=82?'rain':c<=86?'snow':'thunder';
+const WET={drizzle:1,rain:1,snow:1,thunder:1};
+const cname=(c,day)=>{const a=CN[c]||CN[3];return day===false&&a[1]?a[1]:a[0]};
+const dirN=d=>DIRS[r0((((d%360)+360)%360)/45)%8];
+const uvl=u=>u<3?'Низкий':u<6?'Умеренный':u<8?'Высокий':u<11?'Очень высокий':'Экстремальный';
+const dew=(T,RH)=>{const a=17.62,b=243.12,g=Math.log(Math.max(1,RH)/100)+a*T/(b+T);return b*g/(a-g)};
+const I=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP[k]}</svg>`;
+function tc(v){if(v<=TS[0][0])return`rgb(${TS[0][1]})`;for(let i=1;i<TS.length;i++)if(v<=TS[i][0]){const[a,c1]=TS[i-1],[b,c2]=TS[i],f=(v-a)/(b-a);return`rgb(${c1.map((q,j)=>r0(q+(c2[j]-q)*f)).join(',')})`}return`rgb(${TS[TS.length-1][1]})`}
+
+// иконки погоды
+const DEFS='<defs><linearGradient id="yS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe17a"/><stop offset="1" stop-color="#ffb21e"/></linearGradient><linearGradient id="yC" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="52"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3deea"/></linearGradient><linearGradient id="yD" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="52"><stop offset="0" stop-color="#bcc6d3"/><stop offset="1" stop-color="#7c889b"/></linearGradient><linearGradient id="yM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8dc"/><stop offset="1" stop-color="#e8d79c"/></linearGradient></defs>';
+function sunS(cx,cy,r){let d='';for(let k=0;k<8;k++){const a=k*Math.PI/4,c=Math.cos(a),s=Math.sin(a);d+=`M${(cx+c*(r+4)).toFixed(1)} ${(cy+s*(r+4)).toFixed(1)}L${(cx+c*(r+8.5)).toFixed(1)} ${(cy+s*(r+8.5)).toFixed(1)}`}return`<path d="${d}" stroke="#ffc23a" stroke-width="3.2" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#yS)"/>`}
+function moonS(cx,cy,r){const rb=.9*r,x1=cx+.9003*r,y1=cy+.4353*r,x2=cx-.0703*r,y2=cy-.9975*r;return`<path d="M${x2.toFixed(1)} ${y2.toFixed(1)}A${r} ${r} 0 1 0 ${x1.toFixed(1)} ${y1.toFixed(1)}A${rb.toFixed(1)} ${rb.toFixed(1)} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}Z" fill="url(#yM)"/>`}
+function cloudS(f,t){return`<g fill="${f}"${t?` transform="${t}"`:''}><circle cx="21" cy="35" r="9"/><circle cx="33" cy="27" r="12.5"/><circle cx="44" cy="33" r="9"/><rect x="12" y="33" width="42" height="13" rx="6.5"/></g>`}
+function icBody(c,day){const k=cat(c),nt=day===false,W='url(#yC)',up='translate(0 -6)';
+ switch(k){
+  case'clear':return c===1?(nt?moonS(30,28,15):sunS(30,28,12))+cloudS(W,'translate(14 14) scale(.62)'):(nt?moonS(32,32,16):sunS(32,32,13));
+  case'partly':return(nt?moonS(40,22,12):sunS(40,22,10))+cloudS(W,'translate(-4 6)');
+  case'cloudy':return cloudS('url(#yD)','translate(12 -7) scale(.8)')+cloudS(W,'translate(-3 6)');
+  case'fog':return cloudS(W,up)+'<path d="M14 50h36M20 57h24" stroke="#e6edf5" stroke-width="3.2" stroke-linecap="round"/>';
+  case'drizzle':return cloudS(W,up)+'<path d="M22 49l-1.5 4M32 49l-1.5 4M42 49l-1.5 4M27 56l-1.5 4M37 56l-1.5 4" stroke="#62c9ff" stroke-width="3" stroke-linecap="round"/>';
+  case'rain':return cloudS(W,up)+`<path d="M22 47l-3 9M32 47l-3 9M42 47l-3 9${[65,67,82].includes(c)?'M27 54l-2.4 7M37 54l-2.4 7':''}" stroke="#4fc0ff" stroke-width="3.2" stroke-linecap="round"/>`;
+  case'snow':return cloudS(W,up)+'<g fill="#fff"><circle cx="22" cy="50" r="2.6"/><circle cx="32" cy="54" r="2.6"/><circle cx="42" cy="50" r="2.6"/><circle cx="27" cy="59" r="2.6"/><circle cx="37" cy="59" r="2.6"/></g>';
+  default:return cloudS('url(#yD)',up)+'<path d="M34 38L24 52H31L27 63L41 47H33L37 38Z" fill="#ffd23f"/>';
+ }}
+const ic=(c,day)=>`<svg class="ic" viewBox="0 0 64 64" aria-hidden="true">${icBody(c,day)}</svg>`;
+const svgURL=(c,day)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">${DEFS}${icBody(c,day)}</svg>`);
+const evIc=ty=>`<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 46h44" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/><path d="M20 46a12 12 0 0 1 24 0z" fill="url(#yS)"/><path d="${ty==='rise'?'M32 30V16M26 22l6-6 6 6':'M32 16v14M26 24l6 6 6-6'}" stroke="#ffc23a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
+
+// состояние
+let cities=ls.get('ys:cities');
+if(!Array.isArray(cities)||!cities.length)cities=[{id:'andijan',name:'Андижан',lat:40.7821,lon:72.3442}];
+let sel=ls.get('ys:sel');if(!cities.some(c=>c.id===sel))sel=cities[0].id;
+let V=null,loading=false,shownT=null,card=null,cardURL='',sres=[],mini=ls.get('ys:mini')||{},pk=null;
+
+// данные: Андижан — из нашего постоянного источника, остальные города — напрямую
+async function getJ(url,ms=15000){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(url,{signal:ac.signal});const j=await r.json();if(!r.ok||j.error)throw new Error(j.reason||('HTTP '+r.status));return j}finally{clearTimeout(tm)}}
+function fromApi(b){const H=b.hourly,D=b.daily;return{v:2,updated:new Date().toISOString(),off:b.utc_offset_seconds||0,time:H.time,
+ h:{t:H.temperature_2m,at:H.apparent_temperature,rh:H.relative_humidity_2m,p:H.precipitation,pp:H.precipitation_probability,c:H.weather_code,ws:H.wind_speed_10m,wd:H.wind_direction_10m,wg:H.wind_gusts_10m,uv:H.uv_index,d:H.is_day},
+ d:{date:D.time,max:D.temperature_2m_max,min:D.temperature_2m_min,p:D.precipitation_sum,pp:D.precipitation_probability_max,c:D.weather_code,uv:D.uv_index_max,rise:D.sunrise,set:D.sunset}}}
+function fromServer(s){const t0=lt(s.start);return{v:2,updated:s.updated,off:s.off,time:s.h.t.map((_,i)=>iso(t0+i*36e5)),h:s.h,d:s.d}}
+async function fetchCity(c){
+ if(c.id==='andijan'){try{const s=await getJ(RAW+'andijan.json?t='+Math.floor(Date.now()/3e5),10000);if(s&&s.v===2&&Date.now()-Date.parse(s.updated)<8*36e5)return fromServer(s)}catch(e){}}
+ return fromApi(await getJ(`${API}?latitude=${c.lat}&longitude=${c.lon}&timezone=auto&forecast_days=10&wind_speed_unit=ms&hourly=${HV}&daily=${DV}`))}
+
+// всё, что видно на экране, считается от текущего времени
+function view(m,c){const N=m.time.length,h=m.h,t0=lt(m.time[0]),nowL=Date.now()+m.off*1000,g=(a,i)=>a&&a[i]!=null?a[i]:null;
+ const i0=Math.max(0,Math.min(N-2,Math.floor((nowL-t0)/36e5))),fr=Math.max(0,Math.min(1,(nowL-t0)/36e5-i0)),ni=fr<.5?i0:i0+1,ta=g(h.t,i0),tb=g(h.t,i0+1)??ta;
+ const now={t:ta+(tb-ta)*fr,at:g(h.at,ni)??ta,rh:g(h.rh,ni),ws:g(h.ws,ni),wg:g(h.wg,ni),wd:g(h.wd,ni),c:g(h.c,ni)??3,day:g(h.d,ni)!==0,uv:g(h.uv,ni)??0,pp:g(h.pp,ni)??0};
+ const days=m.d.date.map((d,j)=>({d,wd:new Date(d+'T00:00:00Z').getUTCDay(),max:m.d.max[j],min:m.d.min[j],p:g(m.d.p,j)??0,pp:g(m.d.pp,j)??0,c:g(m.d.c,j)??3,uv:g(m.d.uv,j),rise:g(m.d.rise,j),set:g(m.d.set,j)})).filter(d=>d.max!=null&&d.min!=null);
+ const today=m.time[i0].slice(0,10);while(days.length>1&&days[0].d<today)days.shift();
+ days[0].max=Math.max(days[0].max,now.t);days[0].min=Math.min(days[0].min,now.t);
+ const hrs=[];for(let k=0;k<=24&&i0+k<N;k++){const i=i0+k;hrs.push({k,lab:k?m.time[i].slice(11,13):'Сейчас',c:k?g(h.c,i)??3:now.c,day:k?g(h.d,i)!==0:now.day,t:k?g(h.t,i):now.t,pp:g(h.pp,i)??0,ms:lt(m.time[i])})}
+ const end=hrs[hrs.length-1].ms;
+ for(const d of days.slice(0,2))for(const[ty,s]of[['rise',d.rise],['set',d.set]]){if(!s)continue;const ms=lt(s);if(ms>nowL&&ms<end){let pos=hrs.findIndex(x=>x.ms>ms);if(pos<0)pos=hrs.length;hrs.splice(pos,0,{ev:ty,lab:hm(s),ms})}}
+ const nx=hrs.filter(x=>!x.ev),wet=x=>WET[cat(x.c)]&&x.pp>=40,s=[];
+ if(wet(now)){const e=nx.find(x=>x.k>0&&!wet(x));s.push(e?`${cname(now.c)} закончится около ${e.lab}:00.`:`${cname(now.c)} продлится весь день.`)}
+ else{const st=nx.find(x=>x.k>0&&WET[cat(x.c)]&&x.pp>=50);s.push(st?`Около ${st.lab}:00 начнётся ${cname(st.c).toLowerCase()} (${st.pp}%).`:'В ближайшие 24 часа без осадков.')}
+ const tv=nx.map(x=>x.t).filter(x=>x!=null),mn=Math.min(...tv),mx=Math.max(...tv);
+ s.push(`Температура от ${fT(mn)} до ${fT(mx)}.`);
+ let gu=0;for(let k=0;k<24&&i0+k<N;k++)gu=Math.max(gu,g(h.wg,i0+k)??0);
+ if(gu>=15)s.push(`Сильный ветер, порывы до ${r0(gu)} м/с.`);else if(gu>=10)s.push(`Порывы ветра до ${r0(gu)} м/с.`);
+ if(mn<=-5)s.push('Одевайтесь теплее.');else if(mx>=38)s.push('Жарко — пейте больше воды.');
+ return{c,off:m.off,upd:Date.parse(m.updated)||Date.now(),now,hrs,days,sum:s.slice(0,3).join(' ')}}
+
+// живой фон
+const fx={cv:$('#fx'),k:'clear',night:true,heavy:false,dim:1,W:0,H:0,p:[],cl:[],st:[],fog:[],fl:0,raf:0,spr:null,ok:0,sh:null,bolt:null};
+fx.x=fx.cv.getContext('2d');
+function mkSprite(dark){const c=document.createElement('canvas');c.width=420;c.height=200;const x=c.getContext('2d'),col=dark?'150,162,182':'255,255,255';
+ for(const[cx,cy,r]of[[110,120,70],[180,95,85],[260,110,75],[320,130,55],[70,140,50],[210,140,70]]){const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,`rgba(${col},.55)`);g.addColorStop(.6,`rgba(${col},.3)`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}return c}
+function newP(init){const{W,H,k}=fx,R=Math.random;if(k==='snow')return{x:R()*W,y:init?R()*H:-10,r:1+R()*2.4,v:.5+R()*1.1,ph:R()*6.3};const dz=k==='drizzle';return{x:R()*W*1.2,y:init?R()*H:-20,l:dz?6+R()*6:12+R()*14,v:dz?5+R()*3:13+R()*9}}
+function fxInit(){const{W,H,k,night}=fx,R=Math.random;fx.spr=fx.spr||[mkSprite(false),mkSprite(true)];
+ const nCl={clear:0,partly:3,cloudy:6,fog:0,drizzle:5,rain:6,snow:5,thunder:6}[k]||0,dark=night||k==='rain'||k==='thunder'||k==='drizzle';
+ fx.cl=Array.from({length:nCl},()=>({x:R()*W*1.4-W*.3,y:R()*H*.45-40,s:.6+R()*.9,v:.06+R()*.14,a:.5+R()*.5,d:dark}));
+ fx.st=night&&(k==='clear'||k==='partly')?Array.from({length:r0(W*H/5200)},()=>({x:R()*W,y:R()*H*.75,r:R()*1.3+.3,ph:R()*6.3,sp:.6+R()*1.8})):[];
+ fx.p=Array.from({length:r0(({drizzle:70,rain:150,thunder:180,snow:110}[k]||0)*(fx.heavy?1.5:1)*Math.min(1.4,W/400))},()=>newP(true));
+ fx.fog=k==='fog'?Array.from({length:6},(_,i)=>({x:R()*W,y:H*(.15+i*.13),w:W*(.8+R()*.8),v:.15+R()*.25})):[]}
+function fxResize(){const d=Math.min(2,window.devicePixelRatio||1);fx.W=innerWidth;fx.H=innerHeight;fx.cv.width=r0(fx.W*d);fx.cv.height=r0(fx.H*d);fx.x.setTransform(d,0,0,d,0,0);fxInit();if(RM)fxDraw(0)}
+function bolt(){const{W,H}=fx;let X=W*(.2+Math.random()*.6),Y=0;const pts=[[X,Y]];while(Y<H*.45){Y+=20+Math.random()*30;X+=(Math.random()-.5)*50;pts.push([X,Y])}return pts}
+function fxDraw(t){const x=fx.x,{W,H,k,night}=fx;x.clearRect(0,0,W,H);x.globalAlpha=fx.dim;
+ if(!night&&(k==='clear'||k==='partly')){const cx=W*.82,cy=H*.06,r=Math.max(W,H)*.55*(1+.04*Math.sin(t*.8)),g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(255,236,170,.55)');g.addColorStop(.25,'rgba(255,220,140,.18)');g.addColorStop(1,'rgba(255,220,140,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.save();x.translate(cx,cy);x.rotate(t*.03);x.fillStyle='rgba(255,245,210,.05)';for(let i=0;i<12;i++){x.rotate(Math.PI/6);x.beginPath();x.moveTo(0,0);x.lineTo(r*1.1,-r*.06);x.lineTo(r*1.1,r*.06);x.closePath();x.fill()}x.restore()}
+ x.fillStyle='#fff';for(const s of fx.st){x.globalAlpha=fx.dim*(.35+.65*(.5+.5*Math.sin(t*s.sp+s.ph)));x.beginPath();x.arc(s.x,s.y,s.r,0,6.3);x.fill()}
+ x.globalAlpha=fx.dim;
+ if(fx.st.length&&!RM){if(!fx.sh&&Math.random()<.003)fx.sh={x:Math.random()*W*.7,y:Math.random()*H*.3,l:0};if(fx.sh){const s=fx.sh;s.l+=.025;const px=s.x+s.l*300,py=s.y+s.l*140,g=x.createLinearGradient(px-90,py-42,px,py);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,`rgba(255,255,255,${.8*(1-s.l)})`);x.strokeStyle=g;x.lineWidth=1.6;x.beginPath();x.moveTo(px-90,py-42);x.lineTo(px,py);x.stroke();if(s.l>=1)fx.sh=null}}
+ for(const c of fx.cl){c.x+=c.v;if(c.x>W+50)c.x=-420*c.s;x.globalAlpha=fx.dim*c.a*(night?.55:1);x.drawImage(fx.spr[c.d?1:0],c.x,c.y,420*c.s,200*c.s)}
+ x.globalAlpha=fx.dim;
+ for(const f of fx.fog){f.x+=f.v;if(f.x>W)f.x=-f.w;const g=x.createLinearGradient(0,f.y-40,0,f.y+40);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.16)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(f.x,f.y-40,f.w,80);x.fillRect(f.x-f.w-W*.2,f.y-40,f.w,80)}
+ if(k==='snow'){x.fillStyle='rgba(255,255,255,.9)';x.beginPath();for(const p of fx.p){p.y+=p.v;p.x+=Math.sin(t*1.2+p.ph)*.5;if(p.y>H+5)Object.assign(p,newP(false));x.moveTo(p.x+p.r,p.y);x.arc(p.x,p.y,p.r,0,6.3)}x.fill()}
+ else if(fx.p.length){x.strokeStyle='rgba(200,222,255,.5)';x.lineWidth=1.3;x.lineCap='round';x.beginPath();for(const p of fx.p){p.y+=p.v;p.x-=p.v*.18;if(p.y>H+20||p.x<-20)Object.assign(p,newP(false));x.moveTo(p.x,p.y);x.lineTo(p.x+p.l*.18,p.y-p.l)}x.stroke()}
+ if(k==='thunder'&&!RM){if(fx.fl<=0&&Math.random()<.004){fx.fl=1;fx.bolt=bolt()}if(fx.fl>0){x.fillStyle=`rgba(230,235,255,${.35*fx.fl})`;x.fillRect(0,0,W,H);if(fx.fl>.6&&fx.bolt){x.strokeStyle=`rgba(255,255,255,${fx.fl})`;x.lineWidth=2.2;x.beginPath();fx.bolt.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()}fx.fl-=.04}}
+ x.globalAlpha=1}
+function fxFrame(ts){fx.raf=requestAnimationFrame(fxFrame);fxDraw(ts/1000)}
+function fxSet(k,night,code){const heavy=[65,67,75,82,86].includes(code);if(fx.ok&&fx.k===k&&fx.night===night&&fx.heavy===heavy)return;Object.assign(fx,{k,night,heavy,ok:1});fxInit();if(RM)fxDraw(0);else if(!fx.raf&&!document.hidden)fx.raf=requestAnimationFrame(fxFrame)}
+
+// маленькие картинки в плитках
+function sunSvg(rise,set,nowL){const ds=rise-rise%864e5,fr=t=>(t-ds)/864e5,rF=fr(rise),sF=fr(set),nF=Math.min(1,Math.max(0,fr(nowL))),noon=(rF+sF)/2,W=140,H=60,yy=e=>H/2-e*(H/2-7),hy=yy(Math.cos(Math.PI*(sF-rF)));
+ let d='';for(let i=0;i<=48;i++){const t=i/48;d+=(i?'L':'M')+(t*W).toFixed(1)+','+yy(Math.cos(2*Math.PI*(t-noon))).toFixed(1)}
+ const sx=nF*W,sy=yy(Math.cos(2*Math.PI*(nF-noon)));
+ return`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><clipPath id="sk"><rect width="${W}" height="${hy.toFixed(1)}"/></clipPath></defs><path d="${d}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2.4" clip-path="url(#sk)"/><line x1="0" x2="${W}" y1="${hy.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="rgba(255,255,255,.35)"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="5.5" fill="${sy<hy?'#ffd54a':'rgba(255,255,255,.55)'}"/></svg>`}
+function windSvg(dir,spd){const c=60,R=50,rad=a=>a*Math.PI/180;let t='';
+ for(let a=0;a<360;a+=5){const L=a%90===0?9:a%30===0?6:3.5,s=Math.sin(rad(a)),co=-Math.cos(rad(a));t+=`<line x1="${(c+R*s).toFixed(1)}" y1="${(c+R*co).toFixed(1)}" x2="${(c+(R-L)*s).toFixed(1)}" y2="${(c+(R-L)*co).toFixed(1)}" stroke="rgba(255,255,255,${a%30?.3:.6})" stroke-width="${a%90?1:1.6}"/>`}
+ const lab=[['С',0],['В',90],['Ю',180],['З',270]].map(([s,a])=>`<text x="${(c+31*Math.sin(rad(a))).toFixed(1)}" y="${(c-31*Math.cos(rad(a))+5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="600" fill="rgba(255,255,255,.75)">${s}</text>`).join('');
+ return`<svg viewBox="0 0 120 120" aria-hidden="true">${t}${lab}<g transform="rotate(${((dir+180)%360).toFixed(0)} ${c} ${c})"><line x1="${c}" y1="${c+R-4}" x2="${c}" y2="${c-R+12}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M${c} ${c-R+3}l-6 11h12z" fill="#fff"/><circle cx="${c}" cy="${c+R-4}" r="3.5" fill="none" stroke="#fff" stroke-width="2"/></g><circle cx="${c}" cy="${c}" r="22" fill="rgba(10,20,40,.75)"/><text x="${c}" y="${c+3}" text-anchor="middle" font-size="18" font-weight="600" fill="#fff">${r0(spd)}</text><text x="${c}" y="${c+16}" text-anchor="middle" font-size="13" fill="rgba(255,255,255,.7)">м/с</text></svg>`}
+
+// экран
+let curG='';
+function setScene(c,day){const k=cat(c),g=GR[k][day?0:1],css=`linear-gradient(180deg,${g[0]},${g[1]})`;
+ document.documentElement.style.setProperty('--card',(k==='snow'||k==='fog')&&day?'rgba(20,32,54,.32)':'rgba(6,16,36,.24)');
+ if(css!==curG){const b1=$('#bg1'),b2=$('#bg2');if(!curG||RM)b1.style.background=css;else{b2.style.background=css;b2.style.opacity=1;setTimeout(()=>{b1.style.background=css;b2.style.transition='none';b2.style.opacity=0;void b2.offsetWidth;b2.style.transition=''},1250)}curG=css;document.querySelector('meta[name=theme-color]').setAttribute('content',g[0])}
+ fxSet(k,!day,c)}
+function countTo(t){const el=$('#tmp'),from=shownT==null?t+(t>0?-6:6):shownT;shownT=t;if(RM||from===t){el.textContent=fT(t);return}const s0=performance.now(),step=ts=>{const f=Math.min(1,(ts-s0)/900),e=1-(1-f)**3;el.textContent=fT(from+(t-from)*e);if(f<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function render(){const n=V.now,d0=V.days[0];setScene(n.c,n.day);
+ $('#city').textContent=V.c.name;$('#cond').textContent=cname(n.c,n.day);$('#hl').textContent=`Макс. ${fT(d0.max)}   Мин. ${fT(d0.min)}`;countTo(r0(n.t));
+ $('#bcity').textContent=V.c.name;$('#bsub').textContent=`${fT(n.t)} | ${cname(n.c,n.day)}`;
+ $('#sum').textContent=V.sum;
+ $('#hrs').innerHTML=V.hrs.map(x=>x.ev?`<div class="hc ev"><span>${x.lab}</span>${evIc(x.ev)}<span></span><b>${x.ev==='rise'?'Восход':'Закат'}</b></div>`:`<div class="hc"><span${x.k?'':' class="nw"'}>${x.lab}</span>${ic(x.c,x.day)}<span class="pp">${x.pp>=20?x.pp+'%':''}</span><b>${fT(x.t)}</b></div>`).join('');
+ $('.hs').scrollLeft=0;
+ const ds=V.days,gmin=Math.min(...ds.map(d=>d.min)),gmax=Math.max(...ds.map(d=>d.max)),R=Math.max(1,gmax-gmin);
+ $('#days').innerHTML=ds.map((d,j)=>{const l=(d.min-gmin)/R*100,w=Math.min(100-l,Math.max(5,(d.max-d.min)/R*100)),dot=j?'':`<b style="left:${Math.min(100,Math.max(0,(n.t-gmin)/R*100)).toFixed(1)}%"></b>`;
+  return`<div class="day"><span>${j?WS[d.wd]:'Сегодня'}</span><span class="dic">${ic(d.c,true)}${d.pp>=30?`<span class="pp">${d.pp}%</span>`:''}</span><span class="lo">${fT(d.min)}</span><span class="bar"><i style="left:${l.toFixed(1)}%;width:${w.toFixed(1)}%;background:linear-gradient(90deg,${tc(d.min)},${tc(d.max)})"></i>${dot}</span><span class="hi">${fT(d.max)}</span></div>`}).join('');
+ rTiles();rDots();
+ $('#app').classList.remove('nodata');$('#err').hidden=true;
+ setTimeout(prepCard,800)}
+const tile=(i,h,body,tx)=>`<div class="tile"><h3>${I(i)}${h}</h3>${body}<div class="tx">${tx}</div></div>`;
+function rTiles(){const n=V.now,d0=V.days[0],d1=V.days[1]||d0,L=Date.now()+V.off*1000,t=[],df=n.at-n.t;
+ t.push(tile('thermo','Ощущается',`<div class="v">${fT(n.at)}</div>`,Math.abs(df)<1.5?'Почти как на самом деле.':df<0?(n.ws>=3?'Из-за ветра кажется холоднее.':'Кажется чуть холоднее.'):(n.rh>=60?'Из-за влажности кажется теплее.':'Кажется чуть теплее.')));
+ t.push(tile('wind','Ветер',`<div class="dg">${windSvg(n.wd??0,n.ws??0)}</div>`,`${dirN(n.wd??0)}, порывы до ${r0(n.wg??0)} м/с`));
+ t.push(tile('wave','Влажность',`<div class="v">${r0(n.rh??0)}%</div>`,`Точка росы сейчас ${fT(dew(n.t,n.rh??50))}.`));
+ const nd=V.days.find((d,j)=>j>0&&d.p>=1&&d.pp>=40);
+ t.push(tile('drop','Осадки',`<div class="v">${dec(d0.p)}<small>мм</small></div><div class="lv">Сегодня</div>`,d0.pp>=30?`Вероятность ${d0.pp}%.`:nd?`Ближайшие: ${V.days.indexOf(nd)===1?'завтра':WD[nd.wd]}, ${dec(nd.p)} мм.`:'В ближайшие 10 дней без осадков.'));
+ if(d0.rise&&d0.set){const rs=lt(d0.rise),st=lt(d0.set),a=L<rs?['Восход',d0.rise,'Закат: '+hm(d0.set)]:L<st?['Закат',d0.set,'Восход: '+hm(d0.rise)]:['Восход',d1.rise,'Закат: '+hm(d1.set)];t.push(tile('sunset',a[0],`<div class="v">${hm(a[1])}</div><div class="dg">${sunSvg(rs,st,L)}</div>`,a[2]))}
+ const uv=n.uv||0;t.push(tile('sun','УФ-индекс',`<div class="v">${r0(uv)}</div><div class="lv">${uvl(uv)}</div><div class="gb"><b style="left:${Math.min(100,uv/11*100).toFixed(1)}%"></b></div>`,n.day?`Сегодня максимум: ${r0(d0.uv??0)}.`:`Завтра максимум: ${r0(d1.uv??0)}.`));
+ $('#grid').innerHTML=t.join('')}
+function rDots(){$('#dots').innerHTML=cities.length>1?cities.map(c=>`<button data-id="${esc(c.id)}" class="${c.id===sel?'on':''}" aria-label="${esc(c.name)}"><i></i></button>`).join(''):''}
+
+// загрузка и заставка
+const T0=performance.now();let spl=false;
+function entrance(){if(RM||!V)return;[...document.querySelectorAll('#hero>*'),...document.querySelectorAll('#main>.card:not([hidden]),#main>.grid')].forEach((el,i)=>{el.classList.remove('rise');void el.offsetWidth;el.style.animationDelay=Math.min(i,8)*80+'ms';el.classList.add('rise')});shownT=null;countTo(r0(V.now.t))}
+function splashOut(){if(spl)return;spl=true;setTimeout(()=>{$('#splash').classList.add('out');entrance()},Math.max(0,2600-(performance.now()-T0)))}
+async function load(){const c=cities.find(x=>x.id===sel)||cities[0];loading=true;
+ try{const m=await fetchCity(c);if(c.id!==sel)return;ls.set('ys:m:'+c.id,m);V=view(m,c);render()}
+ catch(e){console.warn(e);if(c.id!==sel)return;if(!V){$('#app').classList.add('nodata');$('#err').hidden=false;$('#cond').textContent=''}else toast('Не удалось обновить. Проверьте интернет.')}
+ finally{loading=false;splashOut()}}
+function fromCache(c){const m=ls.get('ys:m:'+c.id);if(!m||m.v!==2)return false;try{V=view(m,c);render();return true}catch(e){return false}}
+function go(id,dir){if(id===sel)return;sel=id;ls.set('ys:sel',sel);rDots();const mn=$('#main');mn.classList.remove('swl','swr');void mn.offsetWidth;mn.classList.add(dir>0?'swl':'swr');$('#app').scrollTop=0;shownT=null;
+ const c=cities.find(x=>x.id===id);if(!fromCache(c)){V=null;$('#app').classList.add('nodata');$('#err').hidden=true;$('#city').textContent=c.name;$('#tmp').textContent='–';$('#cond').textContent='Загрузка…';$('#hl').innerHTML='&nbsp;'}
+ load()}
+
+// города
+const lclock=off=>{const L=new Date(Date.now()+off*1000);return p2(L.getUTCHours())+':'+p2(L.getUTCMinutes())};
+function rChips(){$('#chips').innerHTML=UZC.filter(([n])=>!cities.some(c=>c.name===n)).map(([n,la,lo])=>`<button data-n="${n}" data-la="${la}" data-lo="${lo}">${n}</button>`).join('')}
+function rList(){$('#clist').innerHTML=cities.map(c=>{const m=c.id===sel&&V&&V.c.id===c.id?{t:V.now.t,c:V.now.c,day:V.now.day,max:V.days[0].max,min:V.days[0].min,off:V.off}:mini[c.id],g=m?GR[cat(m.c)][m.day?0:1]:['#26324a','#141b28'];
+ return`<div class="cc${c.id===sel?' sel':''}" role="button" tabindex="0" data-id="${esc(c.id)}" style="background:linear-gradient(160deg,${g[0]},${g[1]})"><button class="del" data-del="${esc(c.id)}" aria-label="Удалить">−</button><div style="flex:1"><b>${esc(c.name)}</b><small>${m?lclock(m.off):''}</small><small class="cd">${m?cname(m.c,m.day):'Загрузка…'}</small></div><div><div class="ct">${m?fT(m.t):''}</div><div class="hl2">${m?`Макс. ${fT(m.max)} · Мин. ${fT(m.min)}`:''}</div></div></div>`}).join('')}
+async function refreshMini(){await Promise.all(cities.filter(c=>c.id!==sel&&(!mini[c.id]||Date.now()-mini[c.id].ts>9e5)).map(async c=>{try{const r=await getJ(`${API}?latitude=${c.lat}&longitude=${c.lon}&timezone=auto&forecast_days=1&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min`);mini[c.id]={t:r.current.temperature_2m,c:r.current.weather_code,day:r.current.is_day!==0,max:r.daily.temperature_2m_max[0],min:r.daily.temperature_2m_min[0],off:r.utc_offset_seconds,ts:Date.now()}}catch(e){}}));ls.set('ys:mini',mini);if($('#sheet').classList.contains('on'))rList()}
+function openSheet(){rList();rChips();$('#sheet').classList.add('on');refreshMini()}
+function closeSheet(){$('#sheet').classList.remove('on');$('#q').value='';$('#res').innerHTML='';$('#clist').classList.remove('edit');$('#edit').textContent='Изменить'}
+function addCity(c){if(!cities.some(x=>x.id===c.id)){cities.push(c);ls.set('ys:cities',cities)}closeSheet();go(c.id,1)}
+function delCity(id){if(cities.length<2){toast('Должен остаться хотя бы один город');return}cities=cities.filter(c=>c.id!==id);ls.set('ys:cities',cities);try{localStorage.removeItem('ys:m:'+id)}catch(e){}delete mini[id];if(sel===id)go(cities[0].id,-1);rList();rChips();rDots()}
+let qt,qn=0;
+async function search(){const q=$('#q').value.trim(),my=++qn;if(q.length<2){$('#res').innerHTML='';return}
+ const r=await getJ(`${GEO}?name=${encodeURIComponent(q)}&count=8&language=ru&format=json`).catch(()=>({}));if(my!==qn)return;
+ sres=(r.results||[]).slice(0,8);$('#res').innerHTML=sres.length?sres.map((x,j)=>`<button data-j="${j}"><b>${esc(x.name)}</b><small>${esc([x.admin1,x.country].filter(Boolean).join(', '))}</small></button>`).join(''):'<p class="nores">Ничего не найдено</p>'}
+
+// уведомления (Web Push для приложения на экране «Домой»)
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const canPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const pushOn=()=>canPush&&Notification.permission==='granted'&&!!(ls.get('ys:push')||{}).on;
+const pushKey=()=>getJ(RAW+'push.json?t='+Date.now(),10000).then(r=>r.key);
+const u8=b=>{const s=atob((b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(s,ch=>ch.charCodeAt(0))};
+const announce=(sub,key)=>fetch(INBOX,{method:'POST',body:JSON.stringify({sub:sub.toJSON(),key,city:'andijan'})});
+function rN(){const st=$('#nst');$('#bell').classList.toggle('on',pushOn());
+ if(isIOS&&!standalone){st.textContent='Сначала добавьте Yunar Sky на экран «Домой»: «Поделиться» → «На экран „Домой“». Потом откройте приложение с иконки и снова нажмите на колокольчик.';$('#non').hidden=$('#noff').hidden=true;return}
+ if(!canPush){st.textContent='Этот браузер не поддерживает уведомления.';$('#non').hidden=$('#noff').hidden=true;return}
+ const on=pushOn();st.textContent=on?'Уведомления включены ✓':'';$('#non').hidden=on;$('#noff').hidden=!on}
+function openN(){rN();$('#nmod').classList.add('on');if(canPush&&!pk)pk=pushKey().catch(()=>null)}
+async function enablePush(){let perm='denied';try{perm=await Notification.requestPermission()}catch(e){}
+ if(perm!=='granted'){$('#nst').textContent='Разрешите уведомления для Yunar Sky в «Настройках» iPhone.';return}
+ $('#nst').textContent='Подключаем…';
+ try{const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error('sw')),8000))]),key=await(pk||(pk=pushKey()))||await(pk=pushKey());if(!key)throw new Error('no key');
+  let sub=await reg.pushManager.getSubscription();const saved=ls.get('ys:push');if(sub&&(!saved||saved.key!==key)){await sub.unsubscribe();sub=null}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});
+  await announce(sub,key);ls.set('ys:push',{key,on:1,ts:Date.now()});
+  reg.showNotification('Yunar Sky',{body:'Уведомления включены. Сообщим о дожде и снеге в Андижане.',icon:'icon-192.png',tag:'ys-on'}).catch(()=>{});
+  rN()}catch(e){console.warn(e);pk=null;$('#nst').textContent='Не получилось подключить. Попробуйте ещё раз через пару минут.'}}
+async function disablePush(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await fetch(INBOX,{method:'POST',body:JSON.stringify({unsub:sub.endpoint})}).catch(()=>{});await sub.unsubscribe()}}catch(e){}ls.set('ys:push',null);rN()}
+async function keepPush(){const s=ls.get('ys:push');if(!pushOn()||Date.now()-(s.ts||0)<20*36e5)return;
+ try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription(),key=await pushKey();
+  if(sub&&key===s.key){await announce(sub,key);ls.set('ys:push',{...s,ts:Date.now()})}else toast('Нажмите на колокольчик, чтобы обновить уведомления')}catch(e){}}
+
+// картинка с погодой
+const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function rrect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+async function drawCard(withIc){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),n=V.now,d0=V.days[0],g=GR[cat(n.c)][n.day?0:1],F='-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Arial,sans-serif';
+ let gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,g[0]);gr.addColorStop(1,g[1]);x.fillStyle=gr;x.fillRect(0,0,W,H);
+ gr=x.createRadialGradient(W*.82,H*.1,0,W*.82,H*.1,W*.8);gr.addColorStop(0,n.day?'rgba(255,226,150,.38)':'rgba(150,175,255,.16)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,W,H);
+ const em=await img('emblem.webp'),tl=await img('title.webp');
+ if(em)x.drawImage(em,56,50,150,150*em.height/em.width);if(tl)x.drawImage(tl,222,96,380,380*tl.height/tl.width);
+ const L=new Date(Date.now()+V.off*1000),wd=WD[L.getUTCDay()];
+ x.fillStyle='#fff';x.font=`600 78px ${F}`;x.fillText(V.c.name,72,330,W-144);
+ x.fillStyle='rgba(255,255,255,.78)';x.font=`500 36px ${F}`;x.fillText(`${wd[0].toUpperCase()+wd.slice(1)}, ${L.getUTCDate()} ${MG[L.getUTCMonth()]} · ${p2(L.getUTCHours())}:${p2(L.getUTCMinutes())}`,72,388,W-144);
+ x.fillStyle='#fff';x.font=`200 270px ${F}`;x.fillText(fT(n.t),52,650);
+ if(withIc){const b=await img(svgURL(n.c,n.day));if(b)x.drawImage(b,650,380,340,340)}
+ x.font=`600 50px ${F}`;x.fillText(cname(n.c,n.day),72,760,W-144);
+ x.fillStyle='rgba(255,255,255,.82)';x.font=`500 40px ${F}`;x.fillText(`Макс. ${fT(d0.max)}  ·  Мин. ${fT(d0.min)}`,72,824);
+ rrect(x,56,890,W-112,290,40);x.fillStyle='rgba(0,0,0,.2)';x.fill();
+ const hs=V.hrs.filter(h=>!h.ev).slice(0,6),cw=(W-112)/6;x.textAlign='center';
+ for(let j=0;j<hs.length;j++){const h=hs[j],cx=56+cw*j+cw/2;x.fillStyle='rgba(255,255,255,.8)';x.font=`600 32px ${F}`;x.fillText(h.k?h.lab+':00':h.lab,cx,958);
+  if(withIc){const im=await img(svgURL(h.c,h.day));if(im)x.drawImage(im,cx-46,982,92,92)}
+  x.fillStyle='#fff';x.font=`600 44px ${F}`;x.fillText(fT(h.t),cx,1132)}
+ x.textAlign='left';return cv}
+const toBlob=cv=>new Promise((res,rej)=>{try{cv.toBlob(b=>b?res(b):rej(new Error('blob')),'image/png')}catch(e){rej(e)}});
+async function prepCard(){if(!V)return;try{let b;try{b=await toBlob(await drawCard(true))}catch(e){b=await toBlob(await drawCard(false))}card=new File([b],'yunar-sky.png',{type:'image/png'})}catch(e){console.warn('card',e)}}
+function openShm(){if(cardURL)URL.revokeObjectURL(cardURL);cardURL=URL.createObjectURL(card);$('#shimg').src=cardURL;$('#shdl').href=cardURL;$('#shm').classList.add('on')}
+function shareNow(){if(!V)return;if(!card){toast('Готовим картинку…');prepCard().then(()=>{if(card)openShm()});return}
+ if(navigator.canShare&&navigator.canShare({files:[card]}))navigator.share({files:[card]}).catch(e=>{if(e.name!=='AbortError')openShm()});else openShm()}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+
+// события
+const app=$('#app'),hero=$('#hero');
+app.addEventListener('scroll',()=>{const s=app.scrollTop;hero.style.opacity=Math.max(0,1-s/230).toFixed(3);hero.style.transform=s>0?`translateY(${(s*.32).toFixed(1)}px)`:'';$('#bar').classList.toggle('on',s>170&&!!V);fx.dim=Math.max(.5,1-s/800)},{passive:true});
+let sx=0,sy=0;
+hero.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+hero.addEventListener('touchend',e=>{if(cities.length<2)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dy)<50){const i=cities.findIndex(c=>c.id===sel),j=(i+(dx<0?1:-1)+cities.length)%cities.length;go(cities[j].id,dx<0?1:-1)}});
+$('#retry').onclick=()=>{$('#err').hidden=true;$('#cond').textContent='Загрузка…';load()};
+$('#blist').onclick=openSheet;$('#close').onclick=closeSheet;
+$('#edit').onclick=()=>{const on=$('#clist').classList.toggle('edit');$('#edit').textContent=on?'Готово':'Изменить'};
+$('#clist').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){delCity(d.dataset.del);return}const c=e.target.closest('.cc');if(c&&!$('#clist').classList.contains('edit')){const a=cities.findIndex(x=>x.id===sel),b=cities.findIndex(x=>x.id===c.dataset.id);closeSheet();go(c.dataset.id,b>=a?1:-1)}});
+$('#clist').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('cc'))e.target.click()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)addCity({id:b.dataset.n==='Андижан'?'andijan':'u:'+b.dataset.n,name:b.dataset.n,lat:+b.dataset.la,lon:+b.dataset.lo})});
+$('#res').addEventListener('click',e=>{const b=e.target.closest('button');const x=b&&sres[+b.dataset.j];if(x)addCity({id:'g'+x.id,name:x.name,lat:x.latitude,lon:x.longitude})});
+$('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(search,350)});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(qt);search()}});
+$('#dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const a=cities.findIndex(x=>x.id===sel),c=cities.findIndex(x=>x.id===b.dataset.id);go(b.dataset.id,c>=a?1:-1)}});
+$('#bell').onclick=openN;$('#nclose').onclick=()=>$('#nmod').classList.remove('on');
+$('#nmod').addEventListener('click',e=>{if(e.target.id==='nmod')$('#nmod').classList.remove('on')});
+$('#non').onclick=enablePush;$('#noff').onclick=disablePush;
+$('#bshare').onclick=shareNow;$('#shx').onclick=()=>$('#shm').classList.remove('on');
+$('#shm').addEventListener('click',e=>{if(e.target.id==='shm')$('#shm').classList.remove('on')});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+$('#mic').onclick=()=>{if(rec){rec.stop();return}try{rec=new SR();rec.lang='ru-RU';rec.interimResults=false;rec.onresult=e=>{$('#q').value=e.results[0][0].transcript.replace(/[.!?]$/,'');search()};rec.onerror=()=>toast('Не удалось распознать голос');rec.onend=()=>{rec=null;$('#mic').classList.remove('on')};rec.start();$('#mic').classList.add('on')}catch(e){rec=null;toast('Голосовой поиск здесь недоступен')}};
+setInterval(()=>{if(!document.hidden&&!loading&&V&&Date.now()-V.upd>9e5)load()},6e4);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(fx.raf);fx.raf=0}else{if(!RM&&!fx.raf)fx.raf=requestAnimationFrame(fxFrame);if(V&&!loading){const c=cities.find(x=>x.id===sel);if(Date.now()-V.upd>3e5)load();else fromCache(c)}}});
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(fxResize,200)});
+
+// старт
+$('#defs').innerHTML=DEFS;
+document.querySelectorAll('[data-i]').forEach(e=>{e.outerHTML=I(e.dataset.i)});
+if(!SR)$('#mic').hidden=true;
+fxResize();rDots();rN();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const c0=cities.find(c=>c.id===sel)||cities[0];
+if(fromCache(c0))splashOut();else $('#city').textContent=c0.name;
+load();keepPush();
+setTimeout(splashOut,9000);
+}
+</script>
+</body>
+</html>
