@@ -1,5 +1,5 @@
 // Дўкон ҳисоби — офлайн кеш
-const CACHE = 'dokon-v6';
+const CACHE = 'dokon-v7';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png?v=3', './icon-192.png?v=3', './icon-512.png?v=3'];
 
 self.addEventListener('install', e => {

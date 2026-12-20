@@ -273,6 +273,12 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .iv img{max-width:100%;max-height:100%;object-fit:contain}.iv.z .iv-sc{display:block}.iv.z img{max-width:none;max-height:none;width:250%}
 .iv-x{position:absolute;top:calc(var(--sat) + 12px);right:14px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;z-index:2}.iv-x svg{width:20px;height:20px}
 .iv-h{position:absolute;bottom:calc(var(--sab) + 14px);left:0;right:0;text-align:center;color:rgba(255,255,255,.6);font-size:12.5px;pointer-events:none}
+.tg-ok{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:14px;background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.25);margin-bottom:10px}.tg-ok small{color:var(--muted);font-size:12.5px}
+.tg-steps{margin:6px 0 12px;padding-left:20px;display:grid;gap:7px;font-size:13.5px;line-height:1.45}.tg-steps b{color:var(--violet)}
+.tg-sw{position:relative;display:flex;align-items:center;gap:11px;padding:9px 2px;font-size:14px;font-weight:600;cursor:pointer}
+.tg-sw input{position:absolute;opacity:0;pointer-events:none}.tg-sw span{position:relative;flex:none;width:44px;height:26px;border-radius:13px;background:var(--line2);transition:background .25s}
+.tg-sw span::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .3s var(--spring);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.tg-sw input:checked+span{background:var(--g-hero)}.tg-sw input:checked+span::after{transform:translateX(18px)}
 .pnote{font-size:13px;padding:10px 12px;border-radius:12px;background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.22);color:#fde68a;margin-bottom:12px}
 .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
 .cat{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 2px;border-radius:15px;background:var(--card2);border:1px solid var(--line);font-size:12px;font-weight:700;transition:all .2s var(--ease)}
@@ -492,7 +498,7 @@ function catLocal(o) {
 const Demo = {
   async init() {
     const d = makeDemo(); S.inv = d.inv; S.exp = d.exp; S.sales = d.sales; S.cat = d.cat;
-    S.shop = { name: 'Барака маркет', pin: await sha('demo:1234') }; S.loadedFrom = '2000-01-01'; S.ready = true;
+    S.shop = { name: 'Барака маркет', pin: await sha('demo:1234'), by: 'Юсуф' }; S.loadedFrom = '2000-01-01'; S.ready = true;
   },
   saveInv(o) { upsert(S.inv, o); catLocal(o); changed(); },
   delInv(id) { S.inv = S.inv.filter(x => x.id !== id); changed(); },
@@ -505,6 +511,7 @@ const Demo = {
   saveImgs(id, from, arr) { arr.forEach((d, i) => { this.imgs[id + '_' + (from + i)] = d; }); },
   getImg(id, i) { return Promise.resolve(this.imgs[id + '_' + i] || null); },
   delImgs(id, n) { for (let i = 0; i < n; i++) delete this.imgs[id + '_' + i]; },
+  saveTg(o) { S.tg = o; changed(); }, delTg() { S.tg = null; changed(); }, async claim() { return false; }, async unclaim() {},
   async ensure() {},
 };
 function makeDemo() {
@@ -574,8 +581,9 @@ const FB = {
     const from = S.role === 'owner' ? addM(today(), -2) : addD(today(), -7);
     S.loadedFrom = from; S.inv = []; S.exp = []; S.sales = {};
     const fail = e => { if (!this.warned) { this.warned = true; err(e); } };
-    let got = 0; const done = () => { if (++got >= 3) { S.ready = true; } changed(); };
-    this.unsub.push(onSnapshot(this.ref('meta', 'settings'), s => { if (s.exists()) { const d = s.data(); S.shop = { name: d.name || '', pin: d.pin || '' }; changed(); } }, fail));
+    let got = 0; const done = () => { if (++got >= 3 && !S.ready) { S.ready = true; setTimeout(autoReports, 6000); } changed(); };
+    this.unsub.push(onSnapshot(this.ref('meta', 'settings'), s => { if (s.exists()) { const d = s.data(); S.shop = { name: d.name || '', pin: d.pin || '', by: d.by || '' }; changed(); } }, fail));
+    this.unsub.push(onSnapshot(this.ref('meta', 'tg'), s => { S.tg = s.exists() ? s.data() : null; }, fail));
     this.unsub.push(onSnapshot(this.ref('meta', 'catalog'), s => { const d = s.exists() ? s.data() : {}; S.cat = { p: d.p || {}, s: d.s || {} }; changed(); }, fail));
     this.unsub.push(onSnapshot(query(this.col('inv'), where('date', '>=', from)), qs => { S.inv = S.inv.filter(x => x.date < from).concat(qs.docs.map(d => ({ id: d.id, ...d.data() }))); done(); }, e => { fail(e); done(); }));
     this.unsub.push(onSnapshot(query(this.col('exp'), where('date', '>=', from)), qs => { S.exp = S.exp.filter(x => x.date < from).concat(qs.docs.map(d => ({ id: d.id, ...d.data() }))); done(); }, e => { fail(e); done(); }));
@@ -609,6 +617,14 @@ const FB = {
   saveImgs(id, from, arr) { arr.forEach((d, i) => this.put('img', id + '_' + (from + i), { d, inv: id, t: Date.now() })); },
   async getImg(id, i) { const s = await this.m.getDoc(this.ref('img', id + '_' + i)); return s.exists() ? s.data().d : null; },
   delImgs(id, n) { for (let i = 0; i < n; i++) this.del('img', id + '_' + i); },
+  saveTg(o) { this.put('meta', 'tg', o); },
+  delTg() { this.del('meta', 'tg'); },
+  async claim(id) {
+    const ref = this.ref('meta', 'tgsent');
+    try { return await withTimeout(this.m.runTransaction(this.db, async tx => { const s = await tx.get(ref); if (s.exists() && s.data()[id]) return false; tx.set(ref, { [id]: Date.now() }, { merge: true }); return true; }), 20000); }
+    catch (e) { console.error(e); return false; }
+  },
+  async unclaim(id) { try { await this.m.updateDoc(this.ref('meta', 'tgsent'), { [id]: this.m.deleteField() }); } catch {} },
 };
 
 // ---------- расм ва сунъий интеллект ----------
@@ -1179,7 +1195,9 @@ function vAna() {
   <section class="card ap" style="--i:7"><h3>Товарлар бўйича <button class="link" data-a="products" data-a1="${A.cur.a}" data-b1="${A.cur.b}">Ҳаммаси ›</button></h3>${pr || empty('📦', 'Накладной йўқ')}</section>
   <section class="more ap" style="--i:8"><button class="btn more-btn block" data-a="anaMore">${S.ana.open ? 'Тушунтиришни ёпиш ▲' : '🔍 Батафсил тушунтириш'}</button>
     ${S.ana.open ? `<div class="card steps">${explain(A).map(([ic, h], i) => `<div class="st" style="--i:${i}"><div class="n">${ic}</div><div class="tx">${h}</div></div>`).join('')}</div>` : ''}</section>
-  <button class="btn ghost block ap" style="--i:9" data-a="shareImg">${I.image} Ҳисоботни расм қилиб юбориш</button>`;
+  <button class="btn ghost block ap" style="--i:9" data-a="shareImg">${I.image} Ҳисоботни расм қилиб юбориш</button>
+  <button class="btn ghost block ap" style="--i:10;margin-top:10px" data-a="pdfAna">📄 Расмий PDF ҳисобот (муҳр билан)</button>
+  ${S.mode === 'live' && S.tg && S.tg.chat ? '<button class="btn primary block ap" style="--i:11;margin-top:10px" data-a="pdfSend">📤 Телеграм каналга юбориш</button>' : ''}`;
 }
 
 // ---------- чизиш ----------
@@ -1457,6 +1475,7 @@ function settingsSheet() {
   <div class="grp"><h4>🏪 Дўкон</h4><div class="field"><label>Дўкон номи</label><input class="inp" id="st-name" value="${esc(S.shop.name)}"></div><div class="field"><label>Сизнинг исмингиз (шу телефонда)</label><input class="inp" id="st-me" value="${esc(S.me)}"></div><button class="btn ghost block" data-a="stSave">${I.check} Сақлаш</button></div>
   <div class="grp"><h4>👷 Ишчиларни улаш</h4><p>Ишчига ҳаволани юборинг. У телефонида очиб, исмини ёзади — тайёр. Ишчилар фақат маълумот киритади, ҳисобот ва таҳлилни кўрмайди.</p>${S.mode === 'demo' ? '<p><b>Намуна режимида ишчи улаб бўлмайди.</b></p>' : `<div class="code sel">${esc(S.key)}</div><div class="btn-row" style="margin-top:0"><button class="btn ghost" data-a="shareJoin" data-l="${esc(link)}">${I.send} Юбориш</button><button class="btn ghost" data-a="copyCode">${I.copy} Нусха</button></div>`}</div>
   <div class="grp"><h4>🔐 Хавфсизлик</h4><p>Ишчи режимида ҳисоботлар PIN код билан ёпилади. Телефонни ишчига беришдан олдин ёқинг.</p><button class="btn ghost block" data-a="pinChange">🔑 PIN кодни ўзгартириш</button><button class="btn ghost block" data-a="toWorker">👷 Ишчи режимига ўтказиш</button></div>
+  ${tgGroup()}
   <div class="grp"><h4>📥 Маълумот</h4><p>Бу ойнинг барча накладной, расход ва савдоси — Excel'да очиладиган файл.</p><button class="btn ghost block" data-a="csv">Excel учун юклаб олиш</button></div>
   ${iosHint()}
   <div class="grp"><h4>ℹ️ Илова</h4><p>Дўкон ҳисоби · версия ${VER}</p>${S.mode === 'demo' ? '<button class="btn danger block" data-a="exitDemo">Намунадан чиқиш</button>' : '<button class="btn danger block" data-a="logout">Бу телефондан чиқиш</button>'}</div>`);
@@ -1517,7 +1536,7 @@ const ACT = {
     toast(`✅ Накладной сақланди · ${short(o.total)}`, '📤 Телеграмга', () => shareText(invText(o)));
   },
   saleDay: t => { if (SALE) SALE.d = t.dataset.v; },
-  saleSave: () => { const v = digits($('#s-amt').value); if (!v) return toast('Суммани киритинг'); const d = SALE.d, o = { date: d, amount: v, note: $('#s-note').value.trim(), by: S.me || '', ts: Date.now() }; store.saveSale(o); closeAll(); burst(); toast(`✅ ${dayLabel(d)} савдоси сақланди: ${short(v)}`); },
+  saleSave: () => { const v = digits($('#s-amt').value); if (!v) return toast('Суммани киритинг'); const d = SALE.d, o = { date: d, amount: v, note: $('#s-note').value.trim(), by: S.me || '', ts: Date.now() }; store.saveSale(o); closeAll(); burst(); setTimeout(autoReports, 2500); toast(`✅ ${dayLabel(d)} савдоси сақланди: ${short(v)}`); },
   saleDel: () => { const d = SALE.d; confirmSheet('Савдони ўчирайми?', `${dayLabelY(d)} кунги савдо ўчирилади.`, '🗑 Ҳа, ўчириш', () => { store.delSale(d); toast('🗑 Ўчирилди'); }); },
   expSave: () => { const v = digits($('#e-amt').value); if (!v) return toast('Суммани киритинг'); const d = $('#e-date').value || today(); const o = { id: EXPF.id, date: d > today() ? today() : d, cat: EXPF.cat, amount: v, note: $('#e-note').value.trim(), by: EXPF.by || S.me || '', ts: EXPF.ts || Date.now() }; store.saveExp(o); closeAll(); burst(); toast(`✅ ${esc(o.cat)}: ${short(v)} сақланди`); },
   expDel: t => { const id = t.dataset.id; confirmSheet('Расходни ўчирайми?', 'Ўчирилгач, уни қайтариб бўлмайди.', '🗑 Ҳа, ўчириш', () => { store.delExp(id); toast('🗑 Ўчирилди'); }); },
@@ -1609,6 +1628,275 @@ try {
     sw.addEventListener('controllerchange', () => { if (!hadCtl || fresh) return; fresh = true; reloadIfIdle(); });
   }
 } catch {}
+// ---------- расмий PDF ҳисобот ва Телеграм канал ----------
+const CART_D = ['M60 22C10 40 2 120 60 150C100 168 170 160 222 128', 'M104 18C150-2 214 2 236 30', 'M14 38H44L70 116H184', 'M49 54H214L196 100H65'];
+const CART_W = [8, 6, 10, 10];
+const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu;
+const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('import ' + src)); document.head.appendChild(s); });
+const ab64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+const dmy = s => s.split('-').reverse().join('.');
+const dm = s => s.slice(8, 10) + '.' + s.slice(5, 7);
+const PDFX = { fonts: null, stamp: null, stampFor: '', logo: null };
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const shopName = () => ((S.shop && S.shop.name) || 'YUNAR BAZAR').trim();
+const bossName = () => ((S.shop && S.shop.by) || '').trim();
+
+async function pdfKit() {
+  if (!window.jspdf) await withTimeout(loadScript('lib/jspdf.umd.min.js'), 30000);
+  if (!window.jspdf.jsPDF.API.autoTable) await withTimeout(loadScript('lib/jspdf.plugin.autotable.min.js'), 30000);
+  if (!PDFX.fonts) PDFX.fonts = await withTimeout(Promise.all(['LiberationSerif-Regular', 'LiberationSerif-Bold', 'LiberationSerif-Italic']
+    .map(n => fetch('fonts/' + n + '.ttf').then(r => { if (!r.ok) throw new Error('font'); return r.arrayBuffer(); }).then(ab64))), 30000);
+  if (!PDFX.logo) PDFX.logo = await makeLogoPNG();
+  if (!PDFX.stamp || PDFX.stampFor !== shopName()) { PDFX.stamp = await makeStamp(); PDFX.stampFor = shopName(); }
+  return window.jspdf.jsPDF;
+}
+async function makeLogoPNG() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -4 240 176" width="480" height="352"><g fill="none" stroke="#1d2b4f" stroke-linecap="round" stroke-linejoin="round">${CART_D.map((d, i) => `<path d="${d}" stroke-width="${CART_W[i]}"/>`).join('')}</g><g fill="#1d2b4f"><rect x="62" y="62" width="140" height="7" rx="3.5"/><rect x="66" y="74" width="131" height="7" rx="3.5"/><rect x="70" y="86" width="122" height="7" rx="3.5"/><circle cx="92" cy="138" r="11"/><circle cx="166" cy="138" r="11"/></g></svg>`;
+  const im = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+  const c = document.createElement('canvas'); c.width = 480; c.height = 352; c.getContext('2d').drawImage(im, 0, 0, 480, 352); return c.toDataURL('image/png');
+}
+// Дўкон муҳри: ҳар сафар бир хил чиқади (тасодифий доғлар ҳам дўкон номидан олинади)
+async function makeStamp() {
+  try { if (!document.fonts.check('700 40px StampSans')) { const f = new FontFace('StampSans', 'url(fonts/LiberationSans-Bold.ttf)', { weight: '700' }); await f.load(); document.fonts.add(f); } } catch {}
+  const Z = 760, R = Z / 2, c = document.createElement('canvas'); c.width = c.height = Z; const x = c.getContext('2d');
+  const ink = 'rgb(30,58,152)', name = shopName().toUpperCase(), rnd = rng([...name].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7));
+  x.translate(R, R); x.rotate(-0.16); x.strokeStyle = ink; x.fillStyle = ink;
+  const ring = (r, w) => { x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.lineWidth = w; x.stroke(); };
+  ring(356, 13); ring(337, 3.5); ring(240, 5); ring(229, 2);
+  const font = s => { x.font = `700 ${s}px StampSans, "Arial Black", Arial, sans-serif`; };
+  const arcText = (s, r, size, top, maxA) => {
+    let sz = size, ch, ws, tot;
+    for (;;) { font(sz); ch = [...s]; ws = ch.map(c => x.measureText(c).width * 1.1); tot = ws.reduce((a, b) => a + b, 0) / r; if (tot <= maxA || sz < 22) break; sz -= 2; }
+    x.textAlign = 'center'; x.textBaseline = 'middle'; let ang = top ? -tot / 2 : tot / 2;
+    ch.forEach((c, i) => { const w = ws[i] / r; x.save(); x.rotate(top ? ang + w / 2 : ang - w / 2); x.fillText(c, 0, top ? -r : r); x.restore(); ang += top ? w : -w; });
+  };
+  arcText(`«${name}»`, 288, 58, true, 2.45);
+  arcText('ОЗИҚ-ОВҚАТ ДЎКОНИ', 288, 46, false, 2.2);
+  const star = (a, r, s) => { x.save(); x.rotate(a); x.translate(0, -r); x.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? s * 0.42 : s, t = i * Math.PI / 5; x.lineTo(rr * Math.sin(t), -rr * Math.cos(t)); } x.closePath(); x.fill(); x.restore(); };
+  star(-Math.PI / 2, 288, 20); star(Math.PI / 2, 288, 20);
+  x.save(); x.translate(-96, -142); x.scale(0.8, 0.8);
+  CART_D.forEach((d, i) => { x.lineWidth = CART_W[i] * 1.15; x.lineCap = 'round'; x.lineJoin = 'round'; x.stroke(new Path2D(d)); });
+  [[62, 62, 140], [66, 74, 131], [70, 86, 122]].forEach(([a, b, w]) => x.fillRect(a, b, w, 7)); x.beginPath(); x.arc(92, 138, 11, 0, 7); x.arc(166, 138, 11, 0, 7); x.fill(); x.restore();
+  font(40); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ҲИСОБОТЛАР', 0, 70); x.fillText('УЧУН', 0, 118);
+  x.lineWidth = 3; x.beginPath(); x.moveTo(-150, 30); x.lineTo(150, 30); x.stroke();
+  // сиёҳ изи: майда доғлар ва ейилган жойлар
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 3200; i++) { x.globalAlpha = rnd() * 0.6; x.beginPath(); x.arc(rnd() * Z, rnd() * Z, rnd() * 2.4 + 0.4, 0, 7); x.fill(); }
+  for (let i = 0; i < 34; i++) { x.globalAlpha = 0.08 + rnd() * 0.22; x.beginPath(); x.arc(rnd() * Z, rnd() * Z, 8 + rnd() * 26, 0, 7); x.fill(); }
+  x.globalAlpha = 0.18; x.beginPath(); x.arc(R + 140, R + 120, 240, 0, 7); x.fill();
+  x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+  return c.toDataURL('image/png');
+}
+
+const KINDS = { day: { t: 'Кунлик', code: 'КН', prev: 'ўтган ҳафтанинг шу куни' }, week: { t: 'Ҳафталик', code: 'ҲФ', prev: 'ўтган ҳафта' }, half: { t: '15 кунлик', code: '15К', prev: 'олдинги 15 кун' }, month: { t: 'Ойлик', code: 'ОЙ', prev: 'ўтган ой' } };
+function repData(kind, opt = {}) {
+  let cur, prev, A = null;
+  if (kind === 'day') { const d = opt.d || lastDay(); cur = { a: d, b: d, full: true }; prev = { a: addD(d, -7), b: addD(d, -7) }; }
+  else { A = analyze(kind, opt.k == null ? 1 : opt.k); cur = A.cur; prev = A.prev; }
+  const C = totals(cur.a, cur.b), P = totals(prev.a, prev.b);
+  const days = daily(kind === 'day' ? addD(cur.a, -6) : cur.a, cur.b);
+  const sup = {}; let invN = 0, invNP = 0;
+  for (const x of S.inv) { if (inR(x, cur.a, cur.b)) { invN++; const k = (x.sup || '').trim() || 'Кўрсатилмаган'; const o = sup[k] || (sup[k] = { n: k, c: 0, s: 0 }); o.c++; o.s += +x.total || 0; } if (inR(x, prev.a, prev.b)) invNP++; }
+  const cats = {}; for (const x of S.exp) if (inR(x, cur.a, cur.b)) cats[x.cat] = (cats[x.cat] || 0) + (+x.amount || 0);
+  const y = cur.a.slice(0, 4), m = MON[+cur.a.slice(5, 7) - 1];
+  const label = kind === 'day' ? `${dayLabel(cur.a)} ${y}, ${WD[pd(cur.a).getDay()].toLowerCase()}` : kind === 'month' ? `${m} ${y}` : rangeLabel(cur.a, cur.b) + ' ' + y;
+  const subtitle = (kind === 'day' ? `${y} йил ${dayLabel(cur.a)} (${WD[pd(cur.a).getDay()].toLowerCase()}) кунги`
+    : kind === 'month' ? `${y} йил ${m} ойи учун` : `${y} йил ${rangeLabel(cur.a, cur.b)} ${kind === 'week' ? 'ҳафтаси' : 'даври'} учун`) + ' савдо ва харажатлар тўғрисида' + (cur.full === false ? ' (давр ҳали тугамаган)' : '');
+  return { kind, cur, prev, C, P, days, A, label, subtitle, no: `${(KINDS[kind] || KINDS.day).code}-${cur.a.replace(/-/g, '').slice(kind === 'month' ? 0 : 0, kind === 'month' ? 6 : 8)}`,
+    sup: Object.values(sup).sort((a, b) => b.s - a.s), cats: Object.entries(cats).sort((a, b) => b[1] - a[1]), prod: products(cur.a, cur.b).slice(0, 10), invN, invNP };
+}
+const plain = h => String(h).replace(/<li>/g, '\n– ').replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(EMOJI_RE, '').replace(/[ \t]{2,}/g, ' ').trim();
+function repNotes(R) {
+  if (R.A) return explain(R.A).map(([, h]) => plain(h)).filter(Boolean);
+  const { C, P, cur, prev } = R, o = [], v = pctv(C.sales, P.sales);
+  if (!C.sales) o.push(`${dayLabel(cur.a)} куни учун савдо суммаси киритилмаган.`);
+  else o.push(`${dayLabel(cur.a)} куни савдо ${fmt(C.sales)} сўмни ташкил этди.` + (P.sales ? ` Бу ўтган ҳафтанинг шу кунига (${dayLabel(prev.a)}, ${fmt(P.sales)} сўм) нисбатан ${fmt(Math.abs(C.sales - P.sales))} сўмга ${C.sales >= P.sales ? 'кўп' : 'кам'} (${pctStr(v)}).` : ''));
+  if (C.rasx) o.push(`Кун давомида жами ${fmt(C.rasx)} сўм харажат қилинди: накладнойлар бўйича харид — ${fmt(C.inv)} сўм, бошқа харажатлар — ${fmt(C.exp)} сўм.`);
+  else o.push('Кун давомида накладной ва бошқа харажатлар киритилмаган.');
+  const hs = R.days.filter(d => d.has); if (hs.length >= 2) o.push(`Охирги ${R.days.length} кунда ўртача кунлик савдо ${fmt(hs.reduce((a, d) => a + d.s, 0) / hs.length)} сўмни ташкил этади.`);
+  o.push(`Фарқ (савдо − харажат): ${fmt(C.farq)} сўм.`);
+  return o;
+}
+async function buildPDF(R, auto) {
+  const jsPDF = await pdfKit(), doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+  ['normal', 'bold', 'italic'].forEach((st, i) => { doc.addFileToVFS(`LS-${st}.ttf`, PDFX.fonts[i]); doc.addFont(`LS-${st}.ttf`, 'LS', st); });
+  const W = 210, H = 297, L = 25, RM = 15, T = 14, CW = W - L - RM, ink = [22, 26, 36], shop = shopName(), boss = bossName();
+  doc.setProperties({ title: `Ҳисобот № ${R.no}`, subject: R.subtitle, author: shop, creator: 'Дўкон ҳисоби' });
+  const F = (st, sz, col = ink) => { doc.setFont('LS', st); doc.setFontSize(sz); doc.setTextColor(...col); };
+  // сарлавҳа
+  doc.addImage(PDFX.logo, 'PNG', L, T, 17, 12.5);
+  let hs = 15; F('bold', hs); while (hs > 10 && doc.getTextWidth(`«${shop.toUpperCase()}»`) > CW - 70) F('bold', --hs); doc.text(`«${shop.toUpperCase()}»`, L + 21, T + 5.6);
+  F('normal', 9.5, [95, 99, 110]); doc.text('озиқ-овқат маҳсулотлари дўкони', L + 21, T + 10.6);
+  F('normal', 10); doc.text(`№ ${R.no}`, W - RM, T + 5.6, { align: 'right' }); doc.text(`${dmy(today())} й.`, W - RM, T + 10.6, { align: 'right' });
+  doc.setDrawColor(...ink); doc.setLineWidth(0.8); doc.line(L, T + 15, W - RM, T + 15); doc.setLineWidth(0.25); doc.line(L, T + 16.2, W - RM, T + 16.2);
+  let y = T + 25; const ax = W - RM - 70;
+  F('bold', 11.5); doc.text('ТАСДИҚЛАЙМАН', ax, y);
+  F('normal', 11); const bl = doc.splitTextToSize(`«${shop}» раҳбари`, 70); doc.text(bl, ax, y + 5.6); const by2 = y + 5.6 + (bl.length - 1) * 4.9;
+  doc.text(`_______________ ${boss}`, ax, by2 + 7.4); doc.text(`«____» ______________ ${today().slice(0, 4)} й.`, ax, by2 + 14.4);
+  y = by2 + 27.4;
+  F('bold', 17); doc.text('Ҳ И С О Б О Т', W / 2, y, { align: 'center' }); y += 7.5;
+  F('normal', 12.5); const sub = doc.splitTextToSize(R.subtitle, CW - 16); doc.text(sub, W / 2, y, { align: 'center' }); y += sub.length * 5.6 + 5;
+  let n = 0;
+  const sec = t => { if (y > H - 62) { doc.addPage(); y = T + 8; } F('bold', 12.5); doc.text(`${++n}. ${t}`, L, y); y += 2.5; };
+  const tbl = (head, body, o = {}) => {
+    doc.autoTable({ startY: y, head: [head], body, foot: o.foot ? [o.foot] : undefined, showFoot: 'lastPage', theme: 'grid', margin: { left: L, right: RM, top: T + 8, bottom: 24 },
+      styles: { font: 'LS', fontStyle: 'normal', fontSize: 10.5, textColor: ink, lineColor: [70, 72, 80], lineWidth: 0.2, cellPadding: { top: 1.7, bottom: 1.7, left: 2.2, right: 2.2 }, valign: 'middle', overflow: 'linebreak' },
+      headStyles: { fontStyle: 'bold', fillColor: [234, 235, 238], textColor: ink, halign: 'center', valign: 'middle' },
+      footStyles: { fontStyle: 'bold', fillColor: [246, 246, 248], textColor: ink }, columnStyles: o.cols || {}, didParseCell: o.parse });
+    y = doc.lastAutoTable.finalY + 8;
+  };
+  const num0 = v => fmt(v), pc = (c, p) => pctStr(pctv(c, p));
+  const lc = R.kind === 'day' ? dmy(R.cur.a) : `${dm(R.cur.a)}–${dm(R.cur.b)}`, lp = R.kind === 'day' ? dmy(R.prev.a) : `${dm(R.prev.a)}–${dm(R.prev.b)}`;
+  const { C, P } = R, avg = (t) => (t.sdays ? t.sales / t.sdays : 0);
+  sec('Асосий кўрсаткичлар');
+  const rows = [['Савдо (тушум), сўм', C.sales, P.sales, 1], ['Накладнойлар бўйича харид, сўм', C.inv, P.inv, 0], ['Бошқа харажатлар, сўм', C.exp, P.exp, 0], ['Жами харажат, сўм', C.rasx, P.rasx, 0],
+    ['Фарқ (савдо − харажат), сўм', C.farq, P.farq, 1], ['Ўртача кунлик савдо, сўм', avg(C), avg(P), 1], ['Накладнойлар сони, дона', R.invN, R.invNP, 2]];
+  tbl(['№', 'Кўрсаткич', lc, `${lp}\n(${(KINDS[R.kind] || KINDS.day).prev})`, 'Фарқ', 'Ўзгариш'],
+    rows.map((r, i) => [i + 1, r[0], num0(r[1]), num0(r[2]), (r[1] - r[2] > 0 ? '+' : '') + num0(r[1] - r[2]), pc(r[1], r[2])]),
+    { cols: { 0: { halign: 'center', cellWidth: 9 }, 1: { cellWidth: 49 }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right', cellWidth: 22 } },
+      parse: d => { if (d.section === 'body' && d.column.index === 1 && (d.row.index === 0 || d.row.index === 4)) d.cell.styles.fontStyle = 'bold'; } });
+  const ds = R.days;
+  if (ds.some(d => d.has || d.e)) {
+    sec(R.kind === 'day' ? `Охирги ${ds.length} кун кесимида` : 'Кунлар кесимида');
+    tbl(['Сана', 'Ҳафта куни', 'Савдо, сўм', 'Харид, сўм', 'Бошқа харажат, сўм'],
+      ds.map(d => [dmy(d.d), WD[pd(d.d).getDay()], d.has ? fmt(d.s) : '—', d.iv ? fmt(d.iv) : '—', d.e - d.iv ? fmt(d.e - d.iv) : '—']),
+      { foot: ['Жами', '', fmt(ds.reduce((a, d) => a + d.s, 0)), fmt(ds.reduce((a, d) => a + d.iv, 0)), fmt(ds.reduce((a, d) => a + d.e - d.iv, 0))],
+        cols: { 0: { halign: 'center', cellWidth: 24 }, 1: { cellWidth: 28 }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } },
+        parse: d => { if (d.section === 'body' && R.kind === 'day' && ds[d.row.index] && ds[d.row.index].d === R.cur.a) d.cell.styles.fontStyle = 'bold'; if (d.section === 'foot' && d.column.index >= 2) d.cell.styles.halign = 'right'; } });
+  }
+  if (R.sup.length) {
+    sec('Етказиб берувчилар бўйича харид');
+    tbl(['№', 'Етказиб берувчи', 'Сони', 'Сумма, сўм'], R.sup.map((s, i) => [i + 1, s.n, s.c, fmt(s.s)]),
+      { foot: ['', 'Жами', R.sup.reduce((a, s) => a + s.c, 0), fmt(R.sup.reduce((a, s) => a + s.s, 0))], cols: { 0: { halign: 'center', cellWidth: 9 }, 2: { halign: 'center', cellWidth: 20 }, 3: { halign: 'right', cellWidth: 38 } },
+        parse: d => { if (d.section === 'foot' && d.column.index === 3) d.cell.styles.halign = 'right'; if (d.section === 'foot' && d.column.index === 2) d.cell.styles.halign = 'center'; } });
+  }
+  if (R.prod.length) {
+    sec('Энг кўп маблағ сарфланган товарлар');
+    tbl(['№', 'Товар', 'Миқдори', 'Сумма, сўм'], R.prod.map((p, i) => [i + 1, p.n, qtyStr(p.q), fmt(p.s)]), { cols: { 0: { halign: 'center', cellWidth: 9 }, 2: { cellWidth: 40 }, 3: { halign: 'right', cellWidth: 38 } } });
+  }
+  if (R.cats.length) {
+    sec('Бошқа харажатлар');
+    tbl(['№', 'Тоифа', 'Сумма, сўм'], R.cats.map(([k, v], i) => [i + 1, k, fmt(v)]), { foot: ['', 'Жами', fmt(R.cats.reduce((a, c) => a + c[1], 0))], cols: { 0: { halign: 'center', cellWidth: 9 }, 2: { halign: 'right', cellWidth: 38 } },
+      parse: d => { if (d.section === 'foot' && d.column.index === 2) d.cell.styles.halign = 'right'; } });
+  }
+  sec('Хулоса'); y += 3.5; F('normal', 12); doc.setLineHeightFactor(1.32); const LH = 12 * 0.3528 * 1.32;
+  for (const p of repNotes(R)) for (const part of p.split('\n').map(z => z.trim()).filter(Boolean)) {
+    const txt = part.startsWith('– ') ? part : '\u00a0'.repeat(8) + part, lines = doc.splitTextToSize(txt, CW);
+    if (y + lines.length * LH > H - 26) { doc.addPage(); y = T + 10; F('normal', 12); }
+    doc.text(txt, L, y, { maxWidth: CW, align: 'justify' }); y += lines.length * LH + 1.6;
+  }
+  doc.setLineHeightFactor(1.15);
+  // имзолар ва муҳр
+  if (y > H - 70) { doc.addPage(); y = T + 14; }
+  y += 8; F('normal', 12);
+  doc.text('Ҳисоботни тузди:', L, y); doc.text('________________', L + 60, y); doc.text(auto ? '«Дўкон ҳисоби» тизими' : (S.me || ''), L + 106, y);
+  y += 14; doc.text('Дўкон раҳбари:', L, y); doc.text('________________', L + 60, y); doc.text(boss, L + 106, y);
+  y += 9; F('bold', 11); doc.text('М.Ў.', L + 2, y + 4);
+  doc.addImage(PDFX.stamp, 'PNG', L + 36, y - 21, 42, 42);
+  // пастки колонтитул
+  const pages = doc.getNumberOfPages(), stamp = new Date(), gen = `${dmy(today())}, ${pad(stamp.getHours())}:${pad(stamp.getMinutes())}`;
+  for (let i = 1; i <= pages; i++) {
+    doc.setPage(i); doc.setDrawColor(150); doc.setLineWidth(0.2); doc.line(L, H - 15, W - RM, H - 15);
+    F('normal', 8.5, [110, 112, 120]); doc.text(`«${shop}» · Ҳисобот № ${R.no}`, L, H - 10.5); doc.text(`Саҳифа ${i} / ${pages}`, W - RM, H - 10.5, { align: 'right' });
+    F('italic', 8, [140, 142, 150]); doc.text(`Ҳужжат «Дўкон ҳисоби» тизимида автоматик тузилди: ${gen}`, L, H - 6.5);
+  }
+  return doc.output('blob');
+}
+const pdfName = R => `Hisobot_${R.cur.a}${R.cur.a !== R.cur.b ? '_' + R.cur.b : ''}.pdf`;
+async function sharePDF(kind, opt) {
+  toast('📄 PDF тайёрланмоқда…');
+  try {
+    const R = repData(kind, opt), blob = await buildPDF(R, false), file = new File([blob], pdfName(R), { type: 'application/pdf' });
+    if (await shareFile(file, 'Ҳисобот № ' + R.no)) return;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  } catch (e) { console.error(e); toast('⚠️ PDF тайёрлаб бўлмади: ' + esc(String((e && e.message) || e).slice(0, 80))); }
+}
+
+// ---------- Телеграм ----------
+const TG = {
+  url: (tok, m) => `https://api.telegram.org/bot${tok}/${m}`,
+  async call(tok, m, p) { const r = await fetch(TG.url(tok, m) + (p ? '?' + new URLSearchParams(p) : '')); const j = await r.json().catch(() => ({})); if (!j.ok) throw Object.assign(new Error(j.description || 'Telegram ' + r.status), { code: 'tg', st: j.error_code || r.status }); return j.result; },
+  async post(tok, m, fd) { const r = await fetch(TG.url(tok, m), { method: 'POST', body: fd }); const j = await r.json().catch(() => ({})); if (!j.ok) throw Object.assign(new Error(j.description || 'Telegram ' + r.status), { code: 'tg', st: j.error_code || r.status }); return j.result; },
+  msg(tok, chat, text) { const f = new FormData(); f.append('chat_id', chat); f.append('text', text); f.append('parse_mode', 'HTML'); return TG.post(tok, 'sendMessage', f); },
+  doc(tok, chat, blob, name, cap) { const f = new FormData(); f.append('chat_id', chat); f.append('document', blob, name); f.append('caption', cap); f.append('parse_mode', 'HTML'); return TG.post(tok, 'sendDocument', f); },
+};
+function tgErr(e) {
+  const s = String((e && e.message) || e), st = e && e.st;
+  if (st === 401 || /unauthorized/i.test(s)) return '🔑 Токен нотўғри. @BotFather берган токенни тўлиқ нусхалаб қўйинг.';
+  if (/chat not found/i.test(s)) return '📢 Канал топилмади. Ботни каналга админ қилиб қўшинг.';
+  if (st === 403 || /not enough rights|forbidden|not a member/i.test(s)) return '🚫 Бот каналга ёза олмаяпти. Ботни админ қилиб, «Хабар юбориш» ҳуқуқини беринг.';
+  if (/failed to fetch|network|load failed|timeout/i.test(s)) return '📡 Интернет йўқ ёки секин — кейинроқ уриниб кўринг.';
+  return '⚠️ Телеграм: ' + esc(s.slice(0, 120));
+}
+function repCaption(R) {
+  const { C, P } = R, v = pctv(C.sales, P.sales), arrow = v == null ? '' : ` (${v >= 0 ? '▲' : '▼'} ${pctStr(v).replace(/^[+−]/, '')})`;
+  const ico = { day: '📅', week: '🗓', half: '📆', month: '📊' }[R.kind] || '📄';
+  return `${ico} <b>${(KINDS[R.kind] || KINDS.day).t} ҳисобот</b> — ${esc(R.label)}\n\n💰 Савдо: <b>${fmt(C.sales)}</b> сўм${arrow}\n🧾 Харид: ${fmt(C.inv)} сўм\n🏠 Бошқа харажат: ${fmt(C.exp)} сўм\n⚖️ Фарқ: <b>${fmt(C.farq)}</b> сўм\n\n📄 Тўлиқ расмий ҳисобот — PDF файлда · № ${esc(R.no)}`;
+}
+async function sendReport(kind, opt, auto) {
+  const g = S.tg; if (!g || !g.token || !g.chat) throw new Error('Телеграм уланмаган');
+  const R = repData(kind, opt), blob = await buildPDF(R, auto);
+  await TG.doc(g.token, g.chat, blob, pdfName(R), repCaption(R));
+  return R;
+}
+const AUTO = { busy: false, last: 0 };
+async function autoReports() {
+  const g = S.tg; if (S.mode !== 'live' || !S.ready || !g || !g.token || !g.chat || AUTO.busy || !navigator.onLine) return;
+  if (Date.now() - AUTO.last < 60e3) return; AUTO.busy = true; AUTO.last = Date.now();
+  try {
+    const t = today(), on = g.on || {}, hr = new Date().getHours(), jobs = [];
+    if (on.d !== false) for (const d of [addD(t, -1), t]) if (S.sales[d] && d >= (g.since || d)) jobs.push({ kind: 'day', opt: { d }, id: 'd' + d.replace(/-/g, '') });
+    for (const [k, f] of [['week', 'w'], ['half', 'h'], ['month', 'm']]) {
+      if (on[f] === false) continue; const p = period(k, 1);
+      if (S.sales[p.b] || diffD(p.b, t) >= 2 || hr >= 12) jobs.push({ kind: k, opt: { k: 1 }, id: f + p.a.replace(/-/g, ''), from: k === 'month' ? addM(p.a, -1) : addD(p.a, -40) });
+    }
+    for (const j of jobs) {
+      if (j.from) await ensure(j.from);
+      const R = repData(j.kind, j.opt); if (!R.C.sales && !R.C.rasx) continue;
+      if (!(await store.claim(j.id))) continue;
+      try { await sendReport(j.kind, j.opt, true); } catch (e) { console.error(e); await store.unclaim(j.id); break; }
+    }
+  } catch (e) { console.error(e); } finally { AUTO.busy = false; }
+}
+function tgGroup() {
+  if (S.mode !== 'live') return `<div class="grp"><h4>📢 Телеграм канал</h4><p>Ҳисоботларни каналга автоматик юбориш ҳақиқий дўконда ишлайди. Намуна режимида PDF ҳисоботни «Таҳлил» бўлимидан кўриш мумкин.</p></div>`;
+  const g = S.tg;
+  if (g && g.chat) {
+    const on = g.on || {}, sw = (k, t) => `<label class="tg-sw"><input type="checkbox" data-tg="${k}"${on[k] !== false ? ' checked' : ''}><span></span>${t}</label>`;
+    return `<div class="grp"><h4>📢 Телеграм канал</h4><div class="tg-ok"><div>✅ <b>${esc(g.title || 'Канал')}</b></div><small>бот: @${esc(g.bot || '')}</small></div>
+      <p>Ҳисоботлар PDF ҳолида каналга ўзи тушади:</p>${sw('d', 'Кунлик — савдо киритилгач')}${sw('w', 'Ҳафталик — душанба куни')}${sw('h', '15 кунлик — 16‑сана ва ойнинг 1‑куни')}${sw('m', 'Ойлик — ойнинг 1‑куни')}
+      <button class="btn ghost block" data-a="tgTest" style="margin-top:10px">📤 Синов ҳисобот юбориш</button><button class="btn ghost block" data-a="tgOff" style="margin-top:8px">Каналдан узиш</button></div>`;
+  }
+  return `<div class="grp"><h4>📢 Телеграм канал</h4><p>Ҳисоботлар каналга ўзи тушиши учун (бир марта):</p>
+    <ol class="tg-steps"><li>Телеграмда <b>@BotFather</b>ни очиб, <b>/newbot</b> деб ёзинг. Ботга ном ва охири <b>bot</b> билан тугайдиган лақаб беринг — у узун <b>токен</b> юборади.</li>
+    <li>Ўзингизга <b>канал</b> очинг (масалан «YUNAR BAZAR ҳисобот»).</li><li>Канал созламаларидан ботни <b>админ</b> қилиб қўшинг.</li><li>Токенни нусхалаб, пастга қўйинг ва «Улаш»ни босинг.</li></ol>
+    <input class="inp" id="tg-tok" placeholder="Токен: 123456789:AA…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button class="btn primary block" data-a="tgLink" style="margin-top:10px">🔗 Улаш</button><div id="tg-msg"></div></div>`;
+}
+Object.assign(ACT, {
+  pdfAna: () => sharePDF(S.ana.type, { k: S.ana.k }),
+  pdfSend: async t => { t.disabled = true; toast('📤 Каналга юборилмоқда…'); try { const R = await sendReport(S.ana.type, { k: S.ana.k }, false); toast(`✅ Ҳисобот № ${R.no} каналга юборилди`); } catch (e) { console.error(e); toast(tgErr(e)); } t.disabled = false; },
+  tgLink: async t => {
+    const tok = ($('#tg-tok').value || '').replace(/\s+/g, ''), box = $('#tg-msg'), say = (m, ok) => { box.innerHTML = `<div class="pnote${ok ? ' ok' : ''}" style="margin:10px 0 0">${m}</div>`; };
+    if (!/^\d{5,}:[\w-]{30,}$/.test(tok)) return say('Токен нотўғри кўринади. @BotFather юборган узун матнни тўлиқ нусхалаб қўйинг (масалан 123456789:AAH…).');
+    t.disabled = true; t.textContent = 'Текширилмоқда…';
+    try {
+      const me = await TG.call(tok, 'getMe');
+      const ups = await TG.call(tok, 'getUpdates', { allowed_updates: JSON.stringify(['my_chat_member', 'channel_post']) });
+      const ch = {}; for (const u of ups) { const c = (u.my_chat_member && u.my_chat_member.chat) || (u.channel_post && u.channel_post.chat); if (c && c.type === 'channel') { if (u.my_chat_member && !['administrator', 'creator'].includes(u.my_chat_member.new_chat_member.status)) delete ch[c.id]; else ch[c.id] = c; } }
+      const list = Object.values(ch);
+      if (!list.length) { say(`Бот топилди: <b>@${esc(me.username)}</b> ✅<br>Лекин у ҳали ҳеч бир каналга админ эмас. Ботни каналингизга <b>админ</b> қилиб қўшинг, кейин яна «Улаш»ни босинг.`); return; }
+      const c = list[list.length - 1], o = { token: tok, chat: c.id, title: c.title || '', bot: me.username || '', on: { d: true, w: true, h: true, m: true }, since: today(), at: Date.now() };
+      await TG.msg(tok, c.id, `✅ <b>${esc(shopName())}</b> ҳисоботлари энди шу каналга келади.\n📅 Кунлик · 🗓 Ҳафталик · 📆 15 кунлик · 📊 Ойлик — PDF ҳолида.`);
+      store.saveTg(o); S.tg = o; toast('🎉 Канал уланди!'); burst(); closeAll(); setTimeout(settingsSheet, 300); setTimeout(autoReports, 4000);
+    } catch (e) { console.error(e); say(tgErr(e)); } finally { t.disabled = false; t.textContent = '🔗 Улаш'; }
+  },
+  tgTest: async t => { t.disabled = true; toast('📤 Юборилмоқда…'); try { const R = await sendReport('day', { d: lastDay() }, false); toast(`✅ ${R.label} ҳисоботи каналга юборилди`); } catch (e) { console.error(e); toast(tgErr(e)); } t.disabled = false; },
+  tgOff: () => confirmSheet('Каналдан узайми?', 'Ҳисоботлар каналга бошқа юборилмайди. Кейин яна улаш мумкин.', 'Ҳа, узиш', () => { store.delTg(); S.tg = null; toast('Канал узилди'); }),
+});
+document.addEventListener('change', e => { const k = e.target && e.target.dataset && e.target.dataset.tg; if (!k || !S.tg) return; const o = { ...S.tg, on: { ...(S.tg.on || {}), [k]: e.target.checked } }; S.tg = o; store.saveTg(o); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(autoReports, 3000); });
+
 (function keyboardSafe() {
   const vv = window.visualViewport, r = document.documentElement.style;
   if (vv) { const f = () => { r.setProperty('--vvt', vv.offsetTop + 'px'); r.setProperty('--vvh', vv.height + 'px'); }; vv.addEventListener('resize', f); vv.addEventListener('scroll', f); f(); }
@@ -1629,7 +1917,7 @@ try {
   const done = () => { if (gone) return; gone = true; render(true); sp.classList.add('out'); setTimeout(() => sp.remove(), 700); };
   setTimeout(done, RM ? 300 : 2900); sp.addEventListener('click', done);
 })();
-window.__dk = { S, parseText, analyze, explain, alerts, totals, period, comparePair, drawReport, render, ACT };
+window.__dk = { S, parseText, analyze, explain, alerts, totals, period, comparePair, drawReport, render, ACT, buildPDF, repData, sendReport, TG, makeStamp };
 </script>
 </body>
 </html>
